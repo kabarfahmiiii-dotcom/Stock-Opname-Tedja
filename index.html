@@ -1,2285 +1,331 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <meta name="theme-color" content="#0D0D0D" />
-  <title>TEDJA DAILY STOCK OPNAME</title>
-  <style>
-    /* ==========================================================================
-       1. CSS VARIABLES & RESET (MATCHING REFERENCE SCREENSHOT)
-       ========================================================================== */
-    :root {
-      --bg-primary: #0D0D0D;
-      --bg-surface: #1A1A1A;
-      --bg-surface-elevated: #222222;
-      --bg-input: #262626;
-      --bg-input-focus: #303030;
-
-      --accent-gold: #E5CD8F;
-      --accent-gold-hover: #EED9A4;
-      --accent-gold-muted: rgba(229, 205, 143, 0.14);
-      --accent-gold-border: rgba(229, 205, 143, 0.45);
-
-      --text-primary: #F5F5F5;
-      --text-secondary: #9E9E9E;
-      --text-muted: #757575;
-      --text-dark: #121212;
-
-      --border-subtle: #2B2B2B;
-      --border-strong: #3A3A3A;
-
-      --status-neg: #F87171;
-      --status-neg-bg: rgba(248, 113, 113, 0.16);
-      --status-pos: #34D399;
-      --status-pos-bg: rgba(52, 211, 153, 0.16);
-      --status-neutral: #E0E0E0;
-
-      --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --radius-pill: 9999px;
-
-      --header-height: 54px;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html {
-      font-family: var(--font-stack);
-      font-size: 16px;
-      line-height: 1.4;
-      background-color: var(--bg-primary);
-      color: var(--text-primary);
-      scroll-behavior: smooth;
-      -webkit-text-size-adjust: 100%;
-    }
-
-    body {
-      background-color: var(--bg-primary);
-      color: var(--text-primary);
-      min-height: 100vh;
-      padding-bottom: 84px;
-      overflow-x: hidden;
-    }
-
-    button, input, select, textarea {
-      font-family: inherit;
-      color: inherit;
-    }
-
-    /* ==========================================================================
-       2. TOP APP BAR
-       ========================================================================== */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      height: var(--header-height);
-      background-color: rgba(13, 13, 13, 0.96);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 14px;
-      gap: 8px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      min-width: 0;
-    }
-
-    .brand-mark {
-      width: 30px;
-      height: 30px;
-      border-radius: var(--radius-sm);
-      background-color: var(--accent-gold);
-      color: var(--text-dark);
-      font-weight: 800;
-      font-size: 15px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .brand-text {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .brand-title {
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      line-height: 1.2;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      color: var(--accent-gold);
-      font-weight: 500;
-      line-height: 1.2;
-    }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .save-badge {
-      font-size: 11px;
-      color: var(--status-pos);
-      background: var(--status-pos-bg);
-      padding: 4px 8px;
-      border-radius: var(--radius-pill);
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .btn-icon {
-      background-color: var(--bg-surface-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-      height: 34px;
-      padding: 0 10px;
-      border-radius: var(--radius-sm);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      white-space: nowrap;
-      touch-action: manipulation;
-    }
-
-    .btn-icon:active {
-      background-color: var(--border-strong);
-    }
-
-    /* ==========================================================================
-       3. CONTAINER
-       ========================================================================== */
-    .container {
-      width: 100%;
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 12px 12px 24px;
-    }
-
-    @media (min-width: 640px) {
-      .container {
-        padding: 16px 20px 32px;
-      }
-    }
-
-    /* ==========================================================================
-       4. SHIFT / DAILY INFO PANEL (MATCHING SCREENSHOT 2-COL TOP + FULL CATATAN)
-       ========================================================================== */
-    .panel {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .info-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    @media (min-width: 768px) {
-      .info-grid {
-        grid-template-columns: 1.2fr 1fr 1fr;
-      }
-      .span-full-desktop {
-        grid-column: 1 / -1;
-      }
-    }
-
-    .span-2 {
-      grid-column: 1 / -1;
-    }
-
-    @media (min-width: 768px) {
-      .span-2-barista {
-        grid-column: auto;
-      }
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      min-width: 0;
-    }
-
-    .form-label {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-secondary);
-    }
-
-    .outlet-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      width: 100%;
-    }
-
-    .field-control {
-      width: 100%;
-      min-width: 0;
-      height: 42px;
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 0 12px;
-      font-size: 16px;
-      color: var(--text-primary);
-      line-height: 40px;
-      outline: none;
-      appearance: none;
-      -webkit-appearance: none;
-    }
-
-    select.field-control {
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23BDBDBD' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 10px center;
-      padding-right: 30px;
-    }
-
-    input[type="date"].field-control {
-      line-height: normal;
-      display: flex;
-      align-items: center;
-      padding-right: 8px;
-    }
-
-    input[type="date"]::-webkit-calendar-picker-indicator {
-      filter: invert(0.85);
-      cursor: pointer;
-    }
-
-    .field-control::placeholder {
-      color: var(--text-muted);
-      font-size: 14px;
-    }
-
-    .field-control:focus {
-      border-color: var(--accent-gold);
-      background-color: var(--bg-input-focus);
-    }
-
-    .btn-add-outlet {
-      height: 42px;
-      width: 42px;
-      min-width: 42px;
-      flex-shrink: 0;
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      color: var(--accent-gold);
-      font-size: 22px;
-      font-weight: 600;
-      line-height: 1;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      touch-action: manipulation;
-      position: relative;
-      z-index: 2;
-    }
-
-    .btn-add-outlet:active {
-      background-color: var(--accent-gold-muted);
-      border-color: var(--accent-gold);
-    }
-
-    /* ==========================================================================
-       5. SEARCH BAR & CATEGORY PILLS (MATCHING SCREENSHOT)
-       ========================================================================== */
-    .search-bar-wrap {
-      position: relative;
-      margin-bottom: 10px;
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 13px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-secondary);
-      pointer-events: none;
-      display: flex;
-      align-items: center;
-    }
-
-    .search-input {
-      width: 100%;
-      height: 42px;
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 0 38px 0 38px;
-      font-size: 16px;
-      color: var(--text-primary);
-      outline: none;
-    }
-
-    .search-input::placeholder {
-      color: var(--text-muted);
-      font-size: 14px;
-    }
-
-    .search-input:focus {
-      border-color: var(--accent-gold);
-    }
-
-    .btn-clear-search {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      border: none;
-      background-color: var(--bg-input);
-      color: var(--text-secondary);
-      font-size: 15px;
-      cursor: pointer;
-      display: none;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .btn-clear-search.visible {
-      display: flex;
-    }
-
-    .category-nav-sticky {
-      position: sticky;
-      top: var(--header-height);
-      z-index: 40;
-      background-color: var(--bg-primary);
-      padding: 8px 0 10px;
-      margin-bottom: 6px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .category-tabs {
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-    }
-
-    .category-tabs::-webkit-scrollbar {
-      display: none;
-    }
-
-    .cat-chip {
-      flex-shrink: 0;
-      height: 34px;
-      padding: 0 14px;
-      border-radius: var(--radius-pill);
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-      touch-action: manipulation;
-    }
-
-    .cat-chip.active {
-      background-color: var(--accent-gold);
-      border-color: var(--accent-gold);
-      color: var(--text-dark);
-    }
-
-    /* ==========================================================================
-       6. COMPACT COLLAPSIBLE DASHBOARD SUMMARY
-       ========================================================================== */
-    .summary-card {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
-      margin-bottom: 12px;
-    }
-
-    .summary-top-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .summary-title {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--accent-gold);
-    }
-
-    .summary-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .dashboard-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    @media (min-width: 768px) {
-      .dashboard-grid {
-        grid-template-columns: repeat(6, 1fr);
-      }
-    }
-
-    .stat-card {
-      background-color: var(--bg-input);
-      border-radius: var(--radius-sm);
-      padding: 7px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-
-    .stat-label {
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .stat-value {
-      font-size: 15px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-primary);
-    }
-
-    .stat-value.gold { color: var(--accent-gold); }
-    .stat-value.neg { color: var(--status-neg); }
-    .stat-value.pos { color: var(--status-pos); }
-
-    .progress-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .progress-track {
-      flex: 1;
-      height: 6px;
-      background-color: var(--bg-input);
-      border-radius: var(--radius-pill);
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background-color: var(--accent-gold);
-      border-radius: var(--radius-pill);
-      transition: width 0.2s ease;
-    }
-
-    .progress-pct-text {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--accent-gold);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    .discrepancy-alert {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border-subtle);
-      display: none;
-    }
-
-    .discrepancy-alert.visible {
-      display: block;
-    }
-
-    .discrepancy-alert-title {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--status-neg);
-      margin-bottom: 5px;
-    }
-
-    .discrepancy-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-
-    .disc-chip {
-      font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      cursor: pointer;
-      border: 1px solid transparent;
-    }
-
-    .disc-chip.neg {
-      background-color: var(--status-neg-bg);
-      color: var(--status-neg);
-      border-color: rgba(248, 113, 113, 0.3);
-    }
-
-    .disc-chip.pos {
-      background-color: var(--status-pos-bg);
-      color: var(--status-pos);
-      border-color: rgba(52, 211, 153, 0.3);
-    }
-
-    /* ==========================================================================
-       7. MOBILE-FIT SPREADSHEET TABLES (NO HORIZONTAL SCROLL NEEDED ON MOBILE!)
-       ========================================================================== */
-    .category-section {
-      margin-bottom: 18px;
-      scroll-margin-top: calc(var(--header-height) + 52px);
-    }
-
-    .category-section.hidden-by-filter {
-      display: none;
-    }
-
-    .category-header-pill {
-      background-color: var(--accent-gold);
-      color: var(--text-dark);
-      padding: 10px 14px;
-      border-radius: var(--radius-md);
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .table-wrapper {
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .stock-table {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-    }
-
-    .stock-table thead th {
-      color: var(--text-primary);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 8px 2px;
-      border-bottom: 1px solid var(--border-subtle);
-      text-align: center;
-      white-space: nowrap;
-    }
-
-    .stock-table thead th:first-child {
-      text-align: left;
-      padding-left: 4px;
-      width: 26%;
-      white-space: normal;
-      line-height: 1.2;
-    }
-
-    .stock-table thead th.col-num {
-      width: 15.2%;
-    }
-
-    .stock-table thead th.col-diff {
-      width: 13.2%;
-    }
-
-    .stock-table tbody tr {
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .stock-table tbody tr.hidden-by-search {
-      display: none;
-    }
-
-    .stock-table tbody td {
-      padding: 7px 2px;
-      vertical-align: middle;
-    }
-
-    .stock-table tbody td.cell-name {
-      padding-left: 4px;
-      padding-right: 4px;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-primary);
-      line-height: 1.25;
-      word-wrap: break-word;
-      overflow-wrap: break-word;
-    }
-
-    .stock-table tbody tr.row-checked td.cell-name {
-      color: #FFFFFF;
-      font-weight: 600;
-    }
-
-    .cell-input {
-      text-align: center;
-    }
-
-    .num-input {
-      width: 100%;
-      max-width: 56px;
-      height: 32px;
-      background-color: var(--bg-input);
-      border: 1px solid transparent;
-      border-radius: var(--radius-pill);
-      color: var(--text-primary);
-      font-size: 16px; /* Prevents iOS Safari zoom on tap */
-      font-weight: 500;
-      font-variant-numeric: tabular-nums;
-      text-align: center;
-      padding: 0 2px;
-      line-height: 30px;
-      outline: none;
-      -moz-appearance: textfield;
-    }
-
-    .num-input::-webkit-outer-spin-button,
-    .num-input::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-
-    .num-input:focus {
-      border-color: var(--accent-gold);
-      background-color: var(--bg-input-focus);
-    }
-
-    .num-input.has-value {
-      border-color: var(--accent-gold-border);
-      background-color: #2E2B22;
-      color: var(--accent-gold);
-      font-weight: 700;
-    }
-
-    .cell-diff {
-      text-align: center;
-    }
-
-    .diff-text {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      color: var(--status-neutral);
-      padding: 2px 5px;
-      border-radius: var(--radius-pill);
-    }
-
-    .diff-text.neg {
-      color: var(--status-neg);
-      background-color: var(--status-neg-bg);
-      font-weight: 700;
-    }
-
-    .diff-text.pos {
-      color: var(--status-pos);
-      background-color: var(--status-pos-bg);
-      font-weight: 700;
-    }
-
-    /* Desktop enhancements */
-    @media (min-width: 640px) {
-      .stock-table thead th {
-        font-size: 12px;
-        padding: 10px 6px;
-      }
-      .stock-table tbody td.cell-name {
-        font-size: 13px;
-      }
-      .num-input {
-        max-width: 78px;
-        height: 36px;
-        line-height: 34px;
-      }
-      .diff-text {
-        font-size: 13px;
-      }
-    }
-
-    /* ==========================================================================
-       8. FIXED BOTTOM ACTION BAR
-       ========================================================================== */
-    .bottom-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 50;
-      background-color: rgba(13, 13, 13, 0.96);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border-top: 1px solid var(--border-subtle);
-      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-    }
-
-    .bottom-bar-inner {
-      max-width: 1080px;
-      margin: 0 auto;
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .btn-primary-wa {
-      flex: 1;
-      height: 44px;
-      background-color: var(--accent-gold);
-      color: var(--text-dark);
-      border: none;
-      border-radius: var(--radius-md);
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 0 12px;
-      touch-action: manipulation;
-    }
-
-    .btn-primary-wa:active {
-      background-color: var(--accent-gold-hover);
-    }
-
-    .btn-secondary {
-      height: 44px;
-      padding: 0 12px;
-      background-color: var(--bg-surface-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-      border-radius: var(--radius-md);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      white-space: nowrap;
-      touch-action: manipulation;
-    }
-
-    .btn-secondary:active {
-      background-color: var(--border-strong);
-    }
-
-    /* ==========================================================================
-       9. MODALS
-       ========================================================================== */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background-color: rgba(0, 0, 0, 0.8);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 12px;
-    }
-
-    @media (min-width: 640px) {
-      .modal-backdrop {
-        align-items: center;
-      }
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 520px;
-      max-height: 86vh;
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .modal-header {
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .modal-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--accent-gold);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .modal-close {
-      width: 32px;
-      height: 32px;
-      border-radius: var(--radius-sm);
-      background-color: var(--bg-surface-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      font-size: 18px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .modal-body {
-      padding: 14px 16px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .modal-footer {
-      padding: 12px 16px;
-      border-top: 1px solid var(--border-subtle);
-      display: flex;
-      gap: 8px;
-      justify-content: flex-end;
-      flex-wrap: wrap;
-    }
-
-    .report-preview-box {
-      background-color: var(--bg-primary);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      line-height: 1.5;
-      color: var(--text-primary);
-      white-space: pre-wrap;
-      word-break: break-word;
-      max-height: 46vh;
-      overflow-y: auto;
-    }
-
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .history-item {
-      background-color: var(--bg-surface-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 11px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .history-item.current {
-      border-color: var(--accent-gold);
-    }
-
-    .history-info {
-      min-width: 0;
-    }
-
-    .history-date {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .history-meta {
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    .history-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .btn-danger {
-      background-color: var(--status-neg-bg);
-      border: 1px solid rgba(248, 113, 113, 0.35);
-      color: var(--status-neg);
-    }
-
-    .btn-gold {
-      background-color: var(--accent-gold);
-      border: 1px solid var(--accent-gold);
-      color: var(--text-dark);
-      font-weight: 700;
-    }
-
-    .toast {
-      position: fixed;
-      top: 64px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-16px);
-      z-index: 10000;
-      background-color: var(--bg-surface-elevated);
-      border: 1px solid var(--accent-gold);
-      color: var(--text-primary);
-      padding: 9px 16px;
-      border-radius: var(--radius-pill);
-      font-size: 12px;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.18s ease, transform 0.18s ease;
-      white-space: nowrap;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    @media (max-width: 375px) {
-      .save-badge { display: none; }
-      .stock-table thead th { font-size: 10px; }
-      .stock-table tbody td.cell-name { font-size: 11.5px; }
-      .num-input { max-width: 48px; height: 30px; line-height: 28px; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171918">
+<title>Tedja | Daily Stock Opname</title>
+<style>
+:root {
+  --bg:#111412; --panel:#1b201d; --panel2:#222925;
+  --gold:#d5b875; --green:#80b69a; --red:#df8585;
+  --text:#f2f1eb; --muted:#929b94; --line:#303832;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button,input { font:inherit; }
+button { cursor:pointer; }
+.app { max-width:760px; margin:auto; padding:24px 17px 100px; }
+header { display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; }
+.brand { font-size:11px; letter-spacing:3px; color:var(--gold); font-weight:800; }
+.subtitle { color:var(--muted); font-size:12px; margin-top:6px; }
+.date { font-size:11px; color:var(--muted); text-align:right; }
+h1 { font-size:25px; letter-spacing:-.8px; margin:5px 0 0; }
+h1 span { color:var(--gold); }
+.stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:22px; }
+.stat { background:var(--panel); border:1px solid var(--line); border-radius:15px; padding:15px 12px; }
+.stat small { color:var(--muted); font-size:10px; display:block; margin-bottom:9px; }
+.stat strong { font-size:22px; font-weight:700; }
+.stat .gold { color:var(--gold); }
+.toolbar { display:flex; gap:9px; margin-bottom:13px; }
+.search { flex:1; min-width:0; position:relative; }
+.search input {
+  width:100%; background:var(--panel); border:1px solid var(--line);
+  border-radius:12px; padding:13px 14px 13px 38px; color:var(--text); outline:none;
+}
+.search:before { content:"⌕"; position:absolute; left:14px; top:8px; color:var(--muted); font-size:22px; }
+.add-btn {
+  border:0; background:var(--gold); color:#171918; border-radius:12px;
+  padding:0 17px; font-size:23px; font-weight:600;
+}
+.section-head { display:flex; justify-content:space-between; align-items:center; margin:22px 2px 12px; }
+.section-head h2 { font-size:14px; margin:0; letter-spacing:.3px; }
+.section-head span { color:var(--muted); font-size:11px; }
+.category {
+  background:var(--panel); border:1px solid var(--line);
+  border-radius:15px; margin-bottom:11px; overflow:hidden;
+}
+.cat-head {
+  display:flex; align-items:center; justify-content:space-between;
+  width:100%; border:0; background:transparent; color:var(--text);
+  padding:16px; text-align:left;
+}
+.cat-name { font-weight:700; font-size:13px; }
+.cat-meta { color:var(--muted); font-size:10px; margin-top:5px; }
+.chevron { color:var(--gold); font-size:18px; transition:.2s; }
+.category.closed .chevron { transform:rotate(-90deg); }
+.items { border-top:1px solid var(--line); }
+.category.closed .items { display:none; }
+.item {
+  padding:14px 13px; border-bottom:1px solid var(--line);
+}
+.item:last-child { border-bottom:0; }
+.item-top { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+.item-name { font-size:13px; font-weight:600; line-height:1.4; }
+.item-diff { font-size:10px; color:var(--muted); white-space:nowrap; }
+.item-diff.negative { color:var(--red); }
+.item-diff.positive { color:var(--green); }
+.inputs { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:12px; }
+.field label { display:block; font-size:9px; color:var(--muted); margin-bottom:6px; }
+.field input {
+  width:100%; background:var(--panel2); border:1px solid var(--line);
+  color:var(--text); border-radius:9px; padding:10px; outline:none;
+}
+.field input:focus,.search input:focus { border-color:var(--gold); }
+.item-actions { display:flex; justify-content:flex-end; margin-top:9px; }
+.delete { color:var(--muted); background:none; border:0; font-size:10px; padding:4px; }
+.empty { text-align:center; color:var(--muted); font-size:12px; padding:35px 10px; }
+.footer { text-align:center; color:#68716b; font-size:10px; margin-top:30px; letter-spacing:1px; }
+.modal {
+  position:fixed; inset:0; background:#000a; z-index:5;
+  display:none; align-items:flex-end; justify-content:center;
+}
+.modal.show { display:flex; }
+.modal-box {
+  background:var(--panel); border:1px solid var(--line);
+  width:100%; max-width:520px; border-radius:22px 22px 0 0;
+  padding:22px 19px calc(25px + env(safe-area-inset-bottom));
+}
+.modal-box h3 { margin:0 0 18px; font-size:17px; }
+.modal-box label { display:block; color:var(--muted); font-size:11px; margin:13px 0 7px; }
+.modal-box input,.modal-box select {
+  width:100%; padding:13px; border-radius:10px; border:1px solid var(--line);
+  background:var(--panel2); color:var(--text); outline:none;
+}
+.modal-actions { display:flex; gap:9px; margin-top:20px; }
+.modal-actions button { flex:1; border-radius:10px; padding:13px; border:0; font-weight:700; }
+.cancel { background:var(--panel2); color:var(--text); }
+.save { background:var(--gold); color:#171918; }
+.toast {
+  position:fixed; bottom:25px; left:50%; transform:translateX(-50%);
+  background:var(--gold); color:#171918; padding:11px 17px;
+  border-radius:30px; font-size:12px; font-weight:700;
+  opacity:0; pointer-events:none; transition:.2s; z-index:10;
+}
+.toast.show { opacity:1; }
+@media(min-width:600px) {
+  .app { padding-top:35px; }
+  .modal { align-items:center; }
+  .modal-box { border-radius:20px; padding:25px; }
+}
+</style>
 </head>
 <body>
-
-  <!-- TOP BAR -->
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">T</div>
-      <div class="brand-text">
-        <span class="brand-title">TEDJA DAILY STOCK OPNAME</span>
-        <span class="brand-sub" id="topbarSubtitle">Tedja Coffee</span>
-      </div>
+<main class="app">
+  <header>
+    <div>
+      <div class="brand">TEDJA / INVENTORY</div>
+      <h1>Daily Stock <span>Opname.</span></h1>
+      <div class="subtitle">Inventory management system</div>
     </div>
-    <div class="topbar-actions">
-      <span class="save-badge" id="saveIndicator" role="status">● Tersimpan</span>
-      <button type="button" class="btn-icon" id="btnOpenHistory">
-        Riwayat (<span id="historyCountBadge">1</span>)
-      </button>
-    </div>
+    <div class="date" id="today"></div>
   </header>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <section class="stats">
+    <div class="stat"><small>TOTAL ITEMS</small><strong id="totalItems">0</strong></div>
+    <div class="stat"><small>CATEGORIES</small><strong class="gold" id="totalCats">0</strong></div>
+    <div class="stat"><small>SHORTAGE</small><strong id="shortage" style="color:var(--red)">0</strong></div>
+  </section>
 
-  <main class="container">
+  <div class="toolbar">
+    <div class="search"><input id="search" placeholder="Cari nama barang..." autocomplete="off"></div>
+    <button class="add-btn" id="addBtn" aria-label="Tambah barang">+</button>
+  </div>
 
-    <!-- 2. HEADER & DAILY INFORMATION (MATCHING REFERENCE SCREENSHOT) -->
-    <section class="panel" aria-label="Informasi Outlet dan Tanggal">
-      <div class="info-grid">
-        <div class="form-group">
-          <label class="form-label" for="outletSelect">Outlet</label>
-          <div class="outlet-row">
-            <select id="outletSelect" class="field-control"></select>
-            <button type="button" class="btn-add-outlet" id="btnAddOutlet" title="Tambah Outlet Baru" aria-label="Tambah Outlet Baru">+</button>
+  <div class="section-head">
+    <h2>Inventory List</h2>
+    <span id="itemCount">0 barang</span>
+  </div>
+  <div id="inventory"></div>
+  <div class="footer">TEDJA DAILY STOCK OPNAME · LOCAL INVENTORY</div>
+</main>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h3 id="modalTitle">Tambah Barang</h3>
+    <label>Nama Barang</label>
+    <input id="itemName" placeholder="Contoh: Es Kopi Susu">
+    <label>Kategori</label>
+    <select id="itemCategory"></select>
+    <label>Atau buat kategori baru</label>
+    <input id="newCategory" placeholder="Opsional">
+    <div class="modal-actions">
+      <button class="cancel" id="cancelBtn">Batal</button>
+      <button class="save" id="saveBtn">Simpan Barang</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const KEY = "tedja_daily_stock_v1";
+  const initial = { categories: [] };
+  let data = load();
+  let searchTerm = "";
+
+  function load() {
+    try {
+      const saved = localStorage.getItem(KEY);
+      return saved ? JSON.parse(saved) : initial;
+    } catch {
+      return initial;
+    }
+  }
+
+  function persist() {
+    localStorage.setItem(KEY, JSON.stringify(data));
+    updateStats();
+  }
+
+  const $ = id => document.getElementById(id);
+  const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[c]);
+
+  function toast(message) {
+    $("toast").textContent = message;
+    $("toast").classList.add("show");
+    setTimeout(() => $("toast").classList.remove("show"), 1800);
+  }
+
+  function updateStats() {
+    const items = data.categories.flatMap(c => c.items);
+    $("totalItems").textContent = items.length;
+    $("totalCats").textContent = data.categories.length;
+    $("shortage").textContent = items.filter(i => Number(i.actual) < Number(i.prepare)).length;
+    $("itemCount").textContent = items.length + " barang";
+  }
+
+  function render() {
+    const host = $("inventory");
+    const term = searchTerm.toLowerCase();
+    let html = "";
+
+    data.categories.forEach((cat, ci) => {
+      const visible = cat.items.map((item, ii) => ({...item, ii}))
+        .filter(item => item.name.toLowerCase().includes(term));
+      if (term && !visible.length) return;
+
+      const shortage = visible.filter(i => Number(i.actual) < Number(i.prepare)).length;
+      html += `<section class="category" data-category="${ci}">
+        <button class="cat-head" data-toggle="${ci}">
+          <div><div class="cat-name">${escapeHTML(cat.name)}</div>
+          <div class="cat-meta">${visible.length} barang · ${shortage} selisih kurang</div></div>
+          <span class="chevron">⌄</span>
+        </button><div class="items">`;
+
+      visible.forEach(item => {
+        const diff = Number(item.actual) - Number(item.prepare);
+        const cls = diff < 0 ? "negative" : diff > 0 ? "positive" : "";
+        const label = diff > 0 ? "+" + diff : diff;
+        html += `<article class="item">
+          <div class="item-top">
+            <div class="item-name">${escapeHTML(item.name)}</div>
+            <div class="item-diff ${cls}">Selisih: ${label}</div>
           </div>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="dateInput">Tanggal</label>
-          <input type="date" id="dateInput" class="field-control" />
-        </div>
-
-        <div class="form-group span-2 span-2-barista">
-          <label class="form-label" for="baristaInput">Barista / Staff</label>
-          <input type="text" id="baristaInput" class="field-control" placeholder="Nama barista bertugas..." autocomplete="off" />
-        </div>
-
-        <div class="form-group span-2 span-full-desktop">
-          <label class="form-label" for="notesInput">Catatan</label>
-          <input type="text" id="notesInput" class="field-control" placeholder="cth: Biskuit Regal pecah, Galon bocor" autocomplete="off" />
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. SUMMARY DASHBOARD -->
-    <section class="summary-card" aria-label="Ringkasan Stock Opname">
-      <div class="summary-top-row">
-        <span class="summary-title">Ringkasan Opname</span>
-        <div class="summary-actions">
-          <button type="button" class="btn-icon btn-danger" id="btnResetDay" style="height:26px;font-size:11px;padding:0 8px;">Reset Hari Ini</button>
-        </div>
-      </div>
-
-      <div class="dashboard-grid">
-        <div class="stat-card">
-          <span class="stat-label">Total Item</span>
-          <span class="stat-value" id="statTotalItems">0</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-label">Diperiksa</span>
-          <span class="stat-value gold" id="statCheckedItems">0</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-label">Total Selisih</span>
-          <span class="stat-value" id="statTotalDiff">0</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-label">Minus</span>
-          <span class="stat-value neg" id="statNegItems">0</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-label">Plus</span>
-          <span class="stat-value pos" id="statPosItems">0</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-label">Sesuai (0)</span>
-          <span class="stat-value" id="statZeroItems">0</span>
-        </div>
-      </div>
-
-      <div class="progress-row">
-        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
-          <div class="progress-fill" id="progressFill"></div>
-        </div>
-        <span class="progress-pct-text" id="statCompletionPct">0%</span>
-      </div>
-
-      <div class="discrepancy-alert" id="discrepancyAlert">
-        <div class="discrepancy-alert-title">Item Dengan Selisih (Ketuk untuk lompat):</div>
-        <div class="discrepancy-chips" id="discrepancyChips"></div>
-      </div>
-    </section>
-
-    <!-- QUICK FILTER SEARCH BAR (OPTIONAL FILTER, ALL ITEMS STILL SHOWN BY DEFAULT) -->
-    <div class="search-bar-wrap">
-      <span class="search-icon" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-      </span>
-      <input type="search" id="quickSearchInput" class="search-input" placeholder="Cari barang..." autocomplete="off" />
-      <button type="button" id="btnClearSearch" class="btn-clear-search" aria-label="Hapus pencarian">&times;</button>
-    </div>
-
-    <!-- 4. CATEGORY NAVIGATION -->
-    <nav class="category-nav-sticky" aria-label="Navigasi Kategori">
-      <div class="category-tabs" id="categoryTabs"></div>
-    </nav>
-
-    <!-- 3. INVENTORY TABLES -->
-    <div id="inventoryContainer"></div>
-
-  </main>
-
-  <!-- 7 & 8. FIXED BOTTOM ACTION BAR -->
-  <footer class="bottom-bar">
-    <div class="bottom-bar-inner">
-      <button type="button" class="btn-secondary" id="btnExportCsv">CSV</button>
-      <button type="button" class="btn-secondary" id="btnShareNative">Share</button>
-      <button type="button" class="btn-primary-wa" id="btnSubmitOpname">SUBMIT DAILY STOCK OPNAME</button>
-    </div>
-  </footer>
-
-  <!-- MODAL: WHATSAPP REPORT PREVIEW -->
-  <div class="modal-backdrop" id="modalReport" role="dialog" aria-modal="true" aria-labelledby="modalReportTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 class="modal-title" id="modalReportTitle">Laporan WhatsApp Stock Opname</h3>
-        <button type="button" class="modal-close" data-close-modal="modalReport" aria-label="Tutup">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p style="font-size:12px;color:var(--text-secondary);">
-          Periksa ringkasan laporan di bawah sebelum mengirim ke WhatsApp.
-        </p>
-        <div class="report-preview-box" id="waReportPreview"></div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn-secondary" id="btnCopyReport">Salin Teks</button>
-        <button type="button" class="btn-secondary" id="btnCsvFromModal">Export CSV</button>
-        <button type="button" class="btn-primary-wa" id="btnOpenWhatsApp" style="flex:initial;">Kirim via WhatsApp</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: HISTORY -->
-  <div class="modal-backdrop" id="modalHistory" role="dialog" aria-modal="true" aria-labelledby="modalHistoryTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 class="modal-title" id="modalHistoryTitle">Riwayat Stock Opname</h3>
-        <button type="button" class="modal-close" data-close-modal="modalHistory" aria-label="Tutup">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p style="font-size:12px;color:var(--text-secondary);">
-          Setiap tanggal dan outlet disimpan terpisah secara otomatis di perangkat ini.
-        </p>
-        <div class="history-list" id="historyList"></div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn-secondary" data-close-modal="modalHistory">Tutup</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: ADD NEW OUTLET (FIXED TOUCH & CLICK) -->
-  <div class="modal-backdrop" id="modalOutlet" role="dialog" aria-modal="true" aria-labelledby="modalOutletTitle">
-    <div class="modal-card" style="max-width:400px;">
-      <div class="modal-header">
-        <h3 class="modal-title" id="modalOutletTitle">Tambah Outlet Baru</h3>
-        <button type="button" class="modal-close" data-close-modal="modalOutlet" aria-label="Tutup">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div class="form-group">
-          <label class="form-label" for="newOutletInput">Nama Outlet</label>
-          <input type="text" id="newOutletInput" class="field-control" placeholder="Contoh: Tedja Coffee Cabang 2" autocomplete="off" />
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn-secondary" data-close-modal="modalOutlet">Batal</button>
-        <button type="button" class="btn-secondary btn-gold" id="btnConfirmAddOutlet">Simpan Outlet</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: CONFIRMATION -->
-  <div class="modal-backdrop" id="modalConfirm" role="dialog" aria-modal="true" aria-labelledby="modalConfirmTitle">
-    <div class="modal-card" style="max-width:400px;">
-      <div class="modal-header">
-        <h3 class="modal-title" id="modalConfirmTitle">Konfirmasi</h3>
-        <button type="button" class="modal-close" data-close-modal="modalConfirm" aria-label="Tutup">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p id="confirmMessage" style="font-size:13px;color:var(--text-primary);line-height:1.5;"></p>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn-secondary" data-close-modal="modalConfirm">Batal</button>
-        <button type="button" class="btn-secondary btn-danger" id="btnConfirmProceed">Ya, Lanjutkan</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      "use strict";
-
-      /* ========================================================================
-         5. COMPLETE INVENTORY DATABASE
-         ======================================================================== */
-      const INVENTORY_DATA = [
-        {
-          category: "PREPARE ON STOCK",
-          items: [
-            "Es Kopi Susu", "Creamer", "Gula Aren", "Simple Syrup", "Cream Cheese",
-            "Milk Base", "Black Tea", "Lemon Tea", "Lychee Tea", "Espresso", "Lemon Fresh"
-          ]
-        },
-        {
-          category: "BEANS",
-          items: [
-            "Espresso Beans", "Gayo", "Malabar", "Talegong", "Ciwidey",
-            "Mekarwangi", "Halu", "Kamojang"
-          ]
-        },
-        {
-          category: "TEA",
-          items: [
-            "Earl Grey", "Mango Mint", "Fruit Garden Black Tea Golpara"
-          ]
-        },
-        {
-          category: "GULA",
-          items: [
-            "Gula Aren", "Gula pasir", "Gula Stick Aren", "Gula Stick Pasir"
-          ]
-        },
-        {
-          category: "MILK",
-          items: [
-            "Fresh Milk", "Oatside", "UHT", "Rich Gold", "Millac", "Yoghurt"
-          ]
-        },
-        {
-          category: "SYRUP",
-          items: [
-            "Dripp Butterscotch", "Dripp Hazelnut", "Dripp Caramel", "Dripp Vanilla",
-            "Dripp Osmanthus", "Dripp Passion Fruit", "Trieste Mint", "Gie Zee Lemon",
-            "Gie Zee Pineapple", "Gie Zee Strawberry", "Delifru Green Apple",
-            "Delifru Raspberry", "Delifru Passion fruit", "Delifru Blue Langoon",
-            "Caramel Sauce", "SKM"
-          ]
-        },
-        {
-          category: "JUICE",
-          items: [
-            "Blueberry Juice", "Lime Juice", "Wonder Berry", "Sunshine", "Forest",
-            "Mango Sunkist", "Red Spirit", "Whey Avocado", "Strawberry Frozen",
-            "Water Melon Frozen", "Mango Frozen", "Sunkist", "Avocado",
-            "Pineapple Frozen", "Green Apple Frozen"
-          ]
-        },
-        {
-          category: "POWDER",
-          items: [
-            "Creamer Qudyew", "Tiramisu", "Chocolate", "Matcha", "Hojica",
-            "Lychee Tea", "Lemon Tea", "L-Men"
-          ]
-        },
-        {
-          category: "GARNISH",
-          items: [
-            "Dried Lemon", "Dried Pineapple", "Dry Sunkist", "Dried Apple",
-            "Lychee Kaleng", "Mint", "Rosemary", "Granola", "Crumble"
-          ]
-        },
-        {
-          category: "BAHAN TAMBAHAN",
-          items: [
-            "Biskuit Regal", "Paper Filter", "Mineral Water", "Soda",
-            "Salted Butter", "Sea Salt", "Cheese", "Galon"
-          ]
-        },
-        {
-          category: "PACKAGING TEDJA",
-          items: [
-            "Cup Ice", "Lid Cup Ice", "Cup Hot", "Lid Cup Hot", "Botol 1 Lt",
-            "Botol 250 ml", "Box TA Uk S", "Box TA Uk M", "Box Hampers 1 Lt",
-            "Box Hampers 250 ml", "Kertas Tedja"
-          ]
-        },
-        {
-          category: "PACKAGING",
-          items: [
-            "Keresek TA Uk 1 Cup", "Keresek TA Uk 15", "Keresek TA Uk 24",
-            "Sedotan Ice", "Sedotan Hot", "Cup Holder Uk 2 Cup",
-            "Cup Holder Uk 4 Cup", "Sumpit", "Sendok TA", "Thermal Roll", "Kabel Ties"
-          ]
-        },
-        {
-          category: "UTENSIL",
-          items: [
-            "Trash Bag Besar", "Trash Bag Kecil", "Trash Bag Knock Box",
-            "Tissue See-U", "Hand Towels Tissue", "Freshener", "Fly Trap",
-            "Hand Soap", "Dish Soap", "Glass Cleaner", "Detergent",
-            "Floor Cleaner", "Puro Cleaner"
-          ]
-        }
-      ];
-
-      const STORAGE_PREFIX = "tedja_opname_v1_";
-      const OUTLETS_KEY = "tedja_opname_outlets_v1";
-      const LAST_SESSION_KEY = "tedja_opname_last_session_v1";
-
-      function getLocalTodayISO() {
-        const now = new Date();
-        const y = now.getFullYear();
-        const m = String(now.getMonth() + 1).padStart(2, "0");
-        const d = String(now.getDate()).padStart(2, "0");
-        return `${y}-${m}-${d}`;
-      }
-
-      const CATALOG = [];
-      INVENTORY_DATA.forEach((group, catIdx) => {
-        group.items.forEach((itemName, itemIdx) => {
-          CATALOG.push({
-            id: `cat${catIdx}_item${itemIdx}`,
-            category: group.category,
-            catIdx,
-            name: itemName
-          });
-        });
+          <div class="inputs">
+            <div class="field"><label>PREPARE ON STOCK</label>
+              <input type="number" min="0" inputmode="decimal" value="${Number(item.prepare)}"
+              data-field="prepare" data-ci="${ci}" data-ii="${item.ii}"></div>
+            <div class="field"><label>ACTUAL STOCK</label>
+              <input type="number" min="0" inputmode="decimal" value="${Number(item.actual)}"
+              data-field="actual" data-ci="${ci}" data-ii="${item.ii}"></div>
+          </div>
+          <div class="item-actions"><button class="delete" data-delete="${ci},${item.ii}">Hapus barang</button></div>
+        </article>`;
       });
+      html += `</div></section>`;
+    });
 
-      let state = {
-        outlets: ["Tedja Coffee"],
-        currentOutlet: "Tedja Coffee",
-        currentDate: getLocalTodayISO(),
-        activeCategory: "SEMUA",
-        searchQuery: "",
-        barista: "",
-        notes: "",
-        entries: {}
-      };
+    host.innerHTML = html || `<div class="empty">Belum ada barang.<br>Tekan + untuk mulai menambahkan inventory.</div>`;
+    updateStats();
+  }
 
-      let pendingConfirmAction = null;
+  function openModal() {
+    $("itemName").value = "";
+    $("newCategory").value = "";
+    $("itemCategory").innerHTML = data.categories.map((c,i) =>
+      `<option value="${i}">${escapeHTML(c.name)}</option>`).join("");
+    $("modal").classList.add("show");
+    $("itemName").focus();
+  }
 
-      function roundClean(num) {
-        return Math.round((num + Number.EPSILON) * 1000) / 1000;
+  function closeModal() { $("modal").classList.remove("show"); }
+
+  $("addBtn").addEventListener("click", openModal);
+  $("cancelBtn").addEventListener("click", closeModal);
+  $("modal").addEventListener("click", e => {
+    if (e.target === $("modal")) closeModal();
+  });
+
+  $("saveBtn").addEventListener("click", () => {
+    const name = $("itemName").value.trim();
+    const newCat = $("newCategory").value.trim();
+    if (!name) return toast("Nama barang belum diisi");
+
+    let category;
+    if (newCat) {
+      category = { name:newCat, items:[] };
+      data.categories.push(category);
+    } else {
+      const index = Number($("itemCategory").value);
+      if (!data.categories[index]) return toast("Buat kategori terlebih dahulu");
+      category = data.categories[index];
+    }
+
+    category.items.push({ name, prepare:0, actual:0 });
+    persist();
+    render();
+    closeModal();
+    toast("Barang berhasil ditambahkan");
+  });
+
+  $("inventory").addEventListener("click", e => {
+    const toggle = e.target.closest("[data-toggle]");
+    if (toggle) {
+      toggle.closest(".category").classList.toggle("closed");
+      return;
+    }
+
+    const del = e.target.closest("[data-delete]");
+    if (del) {
+      const [ci,ii] = del.dataset.delete.split(",").map(Number);
+      if (confirm("Hapus barang ini?")) {
+        data.categories[ci].items.splice(ii,1);
+        persist();
+        render();
+        toast("Barang dihapus");
       }
-
-      function formatNum(num) {
-        const clean = roundClean(Number(num) || 0);
-        return Number.isInteger(clean) ? String(clean) : String(clean);
-      }
-
-      function formatSigned(num) {
-        const clean = roundClean(Number(num) || 0);
-        if (clean > 0) return `+${formatNum(clean)}`;
-        return formatNum(clean);
-      }
-
-      function calculateRow(entry) {
-        const prepare = Math.max(0, Number(entry?.prepare) || 0);
-        const awal = Math.max(0, Number(entry?.awal) || 0);
-        const masuk = Math.max(0, Number(entry?.masuk) || 0);
-        const akhir = Math.max(0, Number(entry?.akhir) || 0);
-
-        const expectedEnding = roundClean(awal + masuk - prepare);
-        const selisih = roundClean(akhir - expectedEnding);
-
-        return { prepare, awal, masuk, akhir, expectedEnding, selisih };
-      }
-
-      function getRecordStorageKey(outlet, date) {
-        const safeOutlet = (outlet || "Tedja Coffee").trim().toLowerCase().replace(/\s+/g, "_");
-        const safeDate = date || getLocalTodayISO();
-        return `${STORAGE_PREFIX}${safeOutlet}__${safeDate}`;
-      }
-
-      function showToast(msg) {
-        const el = document.getElementById("toast");
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.add("show");
-        clearTimeout(showToast._timer);
-        showToast._timer = setTimeout(() => {
-          el.classList.remove("show");
-        }, 2200);
-      }
-
-      function loadOutlets() {
-        try {
-          const raw = localStorage.getItem(OUTLETS_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              state.outlets = parsed;
-            }
-          }
-        } catch (e) {
-          console.error("Failed loading outlets:", e);
-        }
-        if (!state.outlets.includes("Tedja Coffee")) {
-          state.outlets.unshift("Tedja Coffee");
-        }
-      }
-
-      function saveOutlets() {
-        try {
-          localStorage.setItem(OUTLETS_KEY, JSON.stringify(state.outlets));
-        } catch (e) {
-          console.error("Failed saving outlets:", e);
-        }
-      }
-
-      function saveCurrentRecord() {
-        const key = getRecordStorageKey(state.currentOutlet, state.currentDate);
-        const payload = {
-          outlet: state.currentOutlet,
-          date: state.currentDate,
-          barista: state.barista,
-          notes: state.notes,
-          entries: state.entries,
-          updatedAt: new Date().toISOString()
-        };
-        try {
-          localStorage.setItem(key, JSON.stringify(payload));
-          localStorage.setItem(LAST_SESSION_KEY, JSON.stringify({
-            outlet: state.currentOutlet,
-            date: state.currentDate
-          }));
-          updateHistoryCountBadge();
-        } catch (e) {
-          showToast("Gagal menyimpan ke penyimpanan lokal");
-        }
-      }
-
-      function loadRecord(outlet, date) {
-        const key = getRecordStorageKey(outlet, date);
-        state.currentOutlet = outlet;
-        state.currentDate = date;
-        state.barista = "";
-        state.notes = "";
-        state.entries = {};
-
-        try {
-          const raw = localStorage.getItem(key);
-          if (raw) {
-            const data = JSON.parse(raw);
-            state.barista = data.barista || "";
-            state.notes = data.notes || "";
-            state.entries = data.entries && typeof data.entries === "object" ? data.entries : {};
-          }
-        } catch (e) {
-          console.error("Failed loading record:", e);
-        }
-
-        syncHeaderUI();
-        renderAllTables();
-        applyFilters();
-        updateDashboard();
-        updateHistoryCountBadge();
-      }
-
-      function getAllStoredRecords() {
-        const records = [];
-        try {
-          for (let i = 0; i < localStorage.length; i++) {
-            const k = localStorage.key(i);
-            if (k && k.startsWith(STORAGE_PREFIX)) {
-              const raw = localStorage.getItem(k);
-              if (raw) {
-                const parsed = JSON.parse(raw);
-                if (parsed && parsed.outlet && parsed.date) {
-                  records.push({ storageKey: k, ...parsed });
-                }
-              }
-            }
-          }
-        } catch (e) {
-          console.error("Failed reading history:", e);
-        }
-        records.sort((a, b) => {
-          if (a.date !== b.date) return b.date.localeCompare(a.date);
-          return (b.updatedAt || "").localeCompare(a.updatedAt || "");
-        });
-        return records;
-      }
-
-      function updateHistoryCountBadge() {
-        const badge = document.getElementById("historyCountBadge");
-        if (badge) {
-          badge.textContent = String(Math.max(1, getAllStoredRecords().length));
-        }
-      }
-
-      function renderOutletSelect() {
-        const select = document.getElementById("outletSelect");
-        if (!select) return;
-        select.innerHTML = "";
-        state.outlets.forEach((outlet) => {
-          const opt = document.createElement("option");
-          opt.value = outlet;
-          opt.textContent = outlet;
-          if (outlet === state.currentOutlet) opt.selected = true;
-          select.appendChild(opt);
-        });
-      }
-
-      function syncHeaderUI() {
-        renderOutletSelect();
-        document.getElementById("dateInput").value = state.currentDate;
-        document.getElementById("baristaInput").value = state.barista;
-        document.getElementById("notesInput").value = state.notes;
-        document.getElementById("topbarSubtitle").textContent = `${state.currentOutlet} • ${state.currentDate}`;
-      }
-
-      function renderCategoryTabs() {
-        const container = document.getElementById("categoryTabs");
-        container.innerHTML = "";
-
-        const allBtn = document.createElement("button");
-        allBtn.type = "button";
-        allBtn.className = "cat-chip" + (state.activeCategory === "SEMUA" ? " active" : "");
-        allBtn.dataset.category = "SEMUA";
-        allBtn.textContent = "SEMUA";
-        container.appendChild(allBtn);
-
-        INVENTORY_DATA.forEach((group) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "cat-chip" + (state.activeCategory === group.category ? " active" : "");
-          btn.dataset.category = group.category;
-          btn.textContent = group.category;
-          container.appendChild(btn);
-        });
-      }
-
-      function applyFilters(shouldScroll = false) {
-        const q = state.searchQuery.trim().toLowerCase();
-
-        document.querySelectorAll(".cat-chip").forEach((chip) => {
-          const isActive = chip.dataset.category === state.activeCategory;
-          chip.classList.toggle("active", isActive);
-          if (isActive && shouldScroll) {
-            chip.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-          }
-        });
-
-        const sections = document.querySelectorAll(".category-section");
-        sections.forEach((sec) => {
-          const secCat = sec.dataset.category;
-          const catMatch = state.activeCategory === "SEMUA" || secCat === state.activeCategory;
-
-          if (!catMatch) {
-            sec.classList.add("hidden-by-filter");
-            return;
-          }
-
-          let visibleRows = 0;
-          sec.querySelectorAll("tbody tr").forEach((row) => {
-            const itemName = (row.dataset.itemName || "").toLowerCase();
-            const matchSearch = !q || itemName.includes(q);
-            row.classList.toggle("hidden-by-search", !matchSearch);
-            if (matchSearch) visibleRows++;
-          });
-
-          sec.classList.toggle("hidden-by-filter", visibleRows === 0);
-        });
-
-        if (shouldScroll && state.activeCategory !== "SEMUA") {
-          const target = document.querySelector(`.category-section[data-category="${CSS.escape(state.activeCategory)}"]`);
-          if (target) {
-            target.scrollIntoView({ behavior: "smooth", block: "start" });
-          }
-        }
-      }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function renderAllTables() {
-        const container = document.getElementById("inventoryContainer");
-        let html = "";
-
-        INVENTORY_DATA.forEach((group, catIdx) => {
-          html += `
-            <section class="category-section" data-category="${escapeHtml(group.category)}">
-              <div class="category-header-pill">
-                <span>${escapeHtml(group.category)} • ${group.items.length} item</span>
-              </div>
-              <div class="table-wrapper">
-                <table class="stock-table" aria-label="${escapeHtml(group.category)}">
-                  <thead>
-                    <tr>
-                      <th scope="col">Nama<br>Barang</th>
-                      <th scope="col" class="col-num">Prepare</th>
-                      <th scope="col" class="col-num">Awal</th>
-                      <th scope="col" class="col-num">Masuk</th>
-                      <th scope="col" class="col-num">Akhir</th>
-                      <th scope="col" class="col-diff">Selisih</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-          `;
-
-          group.items.forEach((itemName, itemIdx) => {
-            const itemId = `cat${catIdx}_item${itemIdx}`;
-            const entry = state.entries[itemId] || { prepare: 0, awal: 0, masuk: 0, akhir: 0, touched: false };
-            const calc = calculateRow(entry);
-            const isChecked = Boolean(entry.touched) || calc.prepare > 0 || calc.awal > 0 || calc.masuk > 0 || calc.akhir > 0;
-
-            let diffClass = "";
-            if (calc.selisih < 0) diffClass = "neg";
-            else if (calc.selisih > 0) diffClass = "pos";
-
-            html += `
-              <tr id="row_${itemId}" data-item-id="${itemId}" data-item-name="${escapeHtml(itemName)}" class="${isChecked ? "row-checked" : ""}">
-                <td class="cell-name">${escapeHtml(itemName)}</td>
-                <td class="cell-input">
-                  <input type="number" inputmode="decimal" min="0" step="any"
-                    class="num-input${calc.prepare > 0 ? " has-value" : ""}"
-                    data-item-id="${itemId}" data-field="prepare"
-                    value="${formatNum(calc.prepare)}"
-                    aria-label="${escapeHtml(itemName)} Prepare" />
-                </td>
-                <td class="cell-input">
-                  <input type="number" inputmode="decimal" min="0" step="any"
-                    class="num-input${calc.awal > 0 ? " has-value" : ""}"
-                    data-item-id="${itemId}" data-field="awal"
-                    value="${formatNum(calc.awal)}"
-                    aria-label="${escapeHtml(itemName)} Awal" />
-                </td>
-                <td class="cell-input">
-                  <input type="number" inputmode="decimal" min="0" step="any"
-                    class="num-input${calc.masuk > 0 ? " has-value" : ""}"
-                    data-item-id="${itemId}" data-field="masuk"
-                    value="${formatNum(calc.masuk)}"
-                    aria-label="${escapeHtml(itemName)} Masuk" />
-                </td>
-                <td class="cell-input">
-                  <input type="number" inputmode="decimal" min="0" step="any"
-                    class="num-input${calc.akhir > 0 ? " has-value" : ""}"
-                    data-item-id="${itemId}" data-field="akhir"
-                    value="${formatNum(calc.akhir)}"
-                    aria-label="${escapeHtml(itemName)} Akhir" />
-                </td>
-                <td class="cell-diff">
-                  <span class="diff-text ${diffClass}" id="diff_${itemId}">${formatSigned(calc.selisih)}</span>
-                </td>
-              </tr>
-            `;
-          });
-
-          html += `
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          `;
-        });
-
-        container.innerHTML = html;
-      }
-
-      function handleNumericInput(inputEl, commitFormat) {
-        const itemId = inputEl.dataset.itemId;
-        const field = inputEl.dataset.field;
-        if (!itemId || !field) return;
-
-        let raw = inputEl.value.replace(/,/g, ".");
-        if (raw.includes("-")) {
-          raw = raw.replace(/-/g, "");
-          inputEl.value = raw;
-        }
-
-        let val = parseFloat(raw);
-        if (isNaN(val) || val < 0) {
-          val = 0;
-        }
-        val = roundClean(val);
-
-        if (commitFormat) {
-          inputEl.value = formatNum(val);
-        }
-
-        if (!state.entries[itemId]) {
-          state.entries[itemId] = { prepare: 0, awal: 0, masuk: 0, akhir: 0, touched: true };
-        }
-        state.entries[itemId][field] = val;
-        state.entries[itemId].touched = true;
-
-        inputEl.classList.toggle("has-value", val > 0);
-
-        const calc = calculateRow(state.entries[itemId]);
-        const rowEl = document.getElementById(`row_${itemId}`);
-        if (rowEl) {
-          rowEl.classList.add("row-checked");
-        }
-
-        const diffText = document.getElementById(`diff_${itemId}`);
-        if (diffText) {
-          diffText.textContent = formatSigned(calc.selisih);
-          diffText.classList.remove("neg", "pos");
-          if (calc.selisih < 0) diffText.classList.add("neg");
-          else if (calc.selisih > 0) diffText.classList.add("pos");
-        }
-
-        updateDashboard();
-        saveCurrentRecord();
-      }
-
-      function updateDashboard() {
-        const totalItems = CATALOG.length;
-        let checkedItems = 0;
-        let netDiscrepancy = 0;
-        let negItems = 0;
-        let posItems = 0;
-        let zeroItems = 0;
-        const discrepancyList = [];
-
-        CATALOG.forEach((item) => {
-          const entry = state.entries[item.id];
-          const calc = calculateRow(entry);
-          const isChecked = Boolean(entry?.touched) || calc.prepare > 0 || calc.awal > 0 || calc.masuk > 0 || calc.akhir > 0;
-
-          if (isChecked) checkedItems++;
-
-          netDiscrepancy = roundClean(netDiscrepancy + calc.selisih);
-
-          if (calc.selisih < 0) {
-            negItems++;
-            discrepancyList.push({ ...item, selisih: calc.selisih });
-          } else if (calc.selisih > 0) {
-            posItems++;
-            discrepancyList.push({ ...item, selisih: calc.selisih });
-          } else {
-            zeroItems++;
-          }
-        });
-
-        const pct = totalItems > 0 ? Math.round((checkedItems / totalItems) * 100) : 0;
-
-        document.getElementById("statTotalItems").textContent = String(totalItems);
-        document.getElementById("statCheckedItems").textContent = String(checkedItems);
-
-        const totalDiffEl = document.getElementById("statTotalDiff");
-        totalDiffEl.textContent = formatSigned(netDiscrepancy);
-        totalDiffEl.classList.remove("neg", "pos");
-        if (netDiscrepancy < 0) totalDiffEl.classList.add("neg");
-        else if (netDiscrepancy > 0) totalDiffEl.classList.add("pos");
-
-        document.getElementById("statNegItems").textContent = String(negItems);
-        document.getElementById("statPosItems").textContent = String(posItems);
-        document.getElementById("statZeroItems").textContent = String(zeroItems);
-
-        document.getElementById("statCompletionPct").textContent = `${pct}% (${checkedItems}/${totalItems})`;
-        document.getElementById("progressFill").style.width = `${pct}%`;
-        document.getElementById("progressBar").setAttribute("aria-valuenow", String(pct));
-
-        const alertBox = document.getElementById("discrepancyAlert");
-        const chipsBox = document.getElementById("discrepancyChips");
-
-        if (discrepancyList.length > 0) {
-          alertBox.classList.add("visible");
-          chipsBox.innerHTML = discrepancyList.map((d) => {
-            const cls = d.selisih < 0 ? "neg" : "pos";
-            return `<button type="button" class="disc-chip ${cls}" data-jump-item="${d.id}" data-jump-cat="${escapeHtml(d.category)}">${escapeHtml(d.name)}: ${formatSigned(d.selisih)}</button>`;
-          }).join("");
-        } else {
-          alertBox.classList.remove("visible");
-          chipsBox.innerHTML = "";
-        }
-      }
-
-      function buildWhatsAppReport() {
-        const outlet = state.currentOutlet || "Tedja Coffee";
-        const date = state.currentDate || getLocalTodayISO();
-        const barista = state.barista.trim() || "-";
-        const notes = state.notes.trim() || "-";
-
-        let totalChecked = 0;
-        let negCount = 0;
-        let posCount = 0;
-        let zeroCount = 0;
-        let netDiff = 0;
-
-        const lines = [
-          "*TEDJA DAILY STOCK OPNAME*",
-          `Outlet : ${outlet}`,
-          `Tanggal: ${date}`,
-          `Barista: ${barista}`,
-          `Catatan: ${notes}`,
-          "--------------------------------"
-        ];
-
-        INVENTORY_DATA.forEach((group, catIdx) => {
-          lines.push("");
-          lines.push(`*${group.category}*`);
-
-          group.items.forEach((itemName, itemIdx) => {
-            const itemId = `cat${catIdx}_item${itemIdx}`;
-            const entry = state.entries[itemId];
-            const calc = calculateRow(entry);
-            const isChecked = Boolean(entry?.touched) || calc.prepare > 0 || calc.awal > 0 || calc.masuk > 0 || calc.akhir > 0;
-
-            if (isChecked) totalChecked++;
-            netDiff = roundClean(netDiff + calc.selisih);
-            if (calc.selisih < 0) negCount++;
-            else if (calc.selisih > 0) posCount++;
-            else zeroCount++;
-
-            lines.push(
-              `• ${itemName}: Prep ${formatNum(calc.prepare)} | Awal ${formatNum(calc.awal)} | Msk ${formatNum(calc.masuk)} | Akhir ${formatNum(calc.akhir)} | Selisih *${formatSigned(calc.selisih)}*`
-            );
-          });
-        });
-
-        lines.push("");
-        lines.push("--------------------------------");
-        lines.push("*RINGKASAN SELISIH*");
-        lines.push(`• Item Diperiksa : ${totalChecked}/${CATALOG.length}`);
-        lines.push(`• Selisih Minus  : ${negCount} item`);
-        lines.push(`• Selisih Plus   : ${posCount} item`);
-        lines.push(`• Sesuai (0)     : ${zeroCount} item`);
-        lines.push(`• Total Nett     : ${formatSigned(netDiff)}`);
-
-        return lines.join("
-");
-      }
-
-      function csvEscape(val) {
-        const str = String(val ?? "");
-        if (/[",
-]/.test(str)) {
-          return `"${str.replace(/"/g, '""')}"`;
-        }
-        return str;
-      }
-
-      function buildCsvContent() {
-        const outlet = state.currentOutlet || "Tedja Coffee";
-        const date = state.currentDate || getLocalTodayISO();
-        const barista = state.barista.trim() || "-";
-        const notes = state.notes.trim() || "-";
-
-        const rows = [];
-        rows.push(["TEDJA DAILY STOCK OPNAME"]);
-        rows.push(["Outlet", outlet]);
-        rows.push(["Tanggal", date]);
-        rows.push(["Barista", barista]);
-        rows.push(["Catatan", notes]);
-        rows.push([]);
-        rows.push(["Kategori", "Nama Barang", "Prepare", "Awal", "Masuk", "Akhir", "Expected Ending", "Selisih"]);
-
-        INVENTORY_DATA.forEach((group, catIdx) => {
-          group.items.forEach((itemName, itemIdx) => {
-            const itemId = `cat${catIdx}_item${itemIdx}`;
-            const calc = calculateRow(state.entries[itemId]);
-            rows.push([
-              group.category,
-              itemName,
-              formatNum(calc.prepare),
-              formatNum(calc.awal),
-              formatNum(calc.masuk),
-              formatNum(calc.akhir),
-              formatNum(calc.expectedEnding),
-              formatNum(calc.selisih)
-            ]);
-          });
-        });
-
-        return "﻿" + rows.map((r) => r.map(csvEscape).join(",")).join("
-");
-      }
-
-      function downloadCsvFile() {
-        const csv = buildCsvContent();
-        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-        const safeOutlet = (state.currentOutlet || "Tedja_Coffee").replace(/[^a-zA-Z0-9_-]+/g, "_");
-        const filename = `Stock_Opname_${safeOutlet}_${state.currentDate}.csv`;
-
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = filename;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast(`CSV diunduh: ${filename}`);
-      }
-
-      async function triggerNativeShare() {
-        const text = buildWhatsAppReport();
-        if (navigator.share) {
-          try {
-            await navigator.share({
-              title: `Tedja Stock Opname - ${state.currentOutlet} (${state.currentDate})`,
-              text
-            });
-            return;
-          } catch (err) {
-            if (err && err.name === "AbortError") return;
-          }
-        }
-        try {
-          await navigator.clipboard.writeText(text);
-          showToast("Laporan disalin ke clipboard");
-        } catch (e) {
-          openModal("modalReport");
-          document.getElementById("waReportPreview").textContent = text;
-        }
-      }
-
-      function openModal(id) {
-        const el = document.getElementById(id);
-        if (el) {
-          el.classList.add("open");
-          el.style.display = "flex";
-        }
-      }
-
-      function closeModal(id) {
-        const el = document.getElementById(id);
-        if (el) {
-          el.classList.remove("open");
-          el.style.display = "none";
-        }
-      }
-
-      function openConfirm(message, onConfirm) {
-        document.getElementById("confirmMessage").textContent = message;
-        pendingConfirmAction = onConfirm;
-        openModal("modalConfirm");
-      }
-
-      function renderHistoryModal() {
-        const listEl = document.getElementById("historyList");
-        const records = getAllStoredRecords();
-        const currentKey = getRecordStorageKey(state.currentOutlet, state.currentDate);
-
-        if (records.length === 0) {
-          listEl.innerHTML = `<p style="font-size:13px;color:var(--text-secondary);">Belum ada riwayat tersimpan.</p>`;
-          return;
-        }
-
-        listEl.innerHTML = records.map((rec) => {
-          const isCurrent = rec.storageKey === currentKey;
-          const entriesCount = Object.values(rec.entries || {}).filter((e) =>
-            e && (e.touched || e.prepare > 0 || e.awal > 0 || e.masuk > 0 || e.akhir > 0)
-          ).length;
-
-          return `
-            <div class="history-item${isCurrent ? " current" : ""}">
-              <div class="history-info">
-                <div class="history-date">${escapeHtml(rec.outlet)} • ${escapeHtml(rec.date)} ${isCurrent ? "(Aktif)" : ""}</div>
-                <div class="history-meta">Barista: ${escapeHtml(rec.barista || "-")} • ${entriesCount}/${CATALOG.length} item diisi</div>
-              </div>
-              <div class="history-actions">
-                <button type="button" class="btn-icon btn-gold" data-load-outlet="${escapeHtml(rec.outlet)}" data-load-date="${escapeHtml(rec.date)}">Buka</button>
-                <button type="button" class="btn-icon btn-danger" data-delete-key="${escapeHtml(rec.storageKey)}" data-delete-label="${escapeHtml(rec.outlet + " (" + rec.date + ")")}">Hapus</button>
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
-
-      function handleAddNewOutletSave() {
-        const input = document.getElementById("newOutletInput");
-        const name = (input ? input.value : "").trim();
-        if (!name) {
-          showToast("Nama outlet tidak boleh kosong");
-          return;
-        }
-        if (!state.outlets.includes(name)) {
-          state.outlets.push(name);
-          saveOutlets();
-        }
-        closeModal("modalOutlet");
-        loadRecord(name, state.currentDate);
-        saveCurrentRecord();
-        showToast(`Outlet "${name}" aktif`);
-      }
-
-      function bindEvents() {
-        document.getElementById("outletSelect").addEventListener("change", (e) => {
-          loadRecord(e.target.value, state.currentDate);
-          showToast(`Outlet: ${e.target.value}`);
-        });
-
-        document.getElementById("dateInput").addEventListener("change", (e) => {
-          const newDate = e.target.value || getLocalTodayISO();
-          loadRecord(state.currentOutlet, newDate);
-          showToast(`Tanggal: ${newDate}`);
-        });
-
-        document.getElementById("baristaInput").addEventListener("input", (e) => {
-          state.barista = e.target.value;
-          saveCurrentRecord();
-        });
-
-        document.getElementById("notesInput").addEventListener("input", (e) => {
-          state.notes = e.target.value;
-          saveCurrentRecord();
-        });
-
-        // Fixed + Add Outlet button (both click & touchend safe)
-        const btnAddOutlet = document.getElementById("btnAddOutlet");
-        btnAddOutlet.addEventListener("click", (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          const input = document.getElementById("newOutletInput");
-          if (input) input.value = "";
-          openModal("modalOutlet");
-          setTimeout(() => {
-            if (input) input.focus();
-          }, 80);
-        });
-
-        document.getElementById("btnConfirmAddOutlet").addEventListener("click", (e) => {
-          e.preventDefault();
-          handleAddNewOutletSave();
-        });
-
-        document.getElementById("newOutletInput").addEventListener("keydown", (e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            handleAddNewOutletSave();
-          }
-        });
-
-        // Quick Search Filter
-        const searchInput = document.getElementById("quickSearchInput");
-        const btnClearSearch = document.getElementById("btnClearSearch");
-
-        searchInput.addEventListener("input", (e) => {
-          state.searchQuery = e.target.value;
-          btnClearSearch.classList.toggle("visible", state.searchQuery.length > 0);
-          applyFilters(false);
-        });
-
-        btnClearSearch.addEventListener("click", () => {
-          state.searchQuery = "";
-          searchInput.value = "";
-          btnClearSearch.classList.remove("visible");
-          applyFilters(false);
-        });
-
-        // Category tabs click
-        document.getElementById("categoryTabs").addEventListener("click", (e) => {
-          const chip = e.target.closest(".cat-chip");
-          if (!chip) return;
-          state.activeCategory = chip.dataset.category;
-          applyFilters(true);
-        });
-
-        // Discrepancy alert jump
-        document.getElementById("discrepancyChips").addEventListener("click", (e) => {
-          const chip = e.target.closest(".disc-chip");
-          if (!chip) return;
-          const itemId = chip.dataset.jumpItem;
-          const cat = chip.dataset.jumpCat;
-          if (state.activeCategory !== "SEMUA" && state.activeCategory !== cat) {
-            state.activeCategory = "SEMUA";
-          }
-          if (state.searchQuery) {
-            state.searchQuery = "";
-            searchInput.value = "";
-            btnClearSearch.classList.remove("visible");
-          }
-          applyFilters(false);
-          const row = document.getElementById(`row_${itemId}`);
-          if (row) {
-            row.scrollIntoView({ behavior: "smooth", block: "center" });
-            const akhirInput = row.querySelector('input[data-field="akhir"]');
-            if (akhirInput) akhirInput.focus();
-          }
-        });
-
-        // Table numeric inputs
-        const invContainer = document.getElementById("inventoryContainer");
-
-        invContainer.addEventListener("focusin", (e) => {
-          if (e.target.classList.contains("num-input")) {
-            setTimeout(() => e.target.select(), 0);
-          }
-        });
-
-        invContainer.addEventListener("input", (e) => {
-          if (e.target.classList.contains("num-input")) {
-            handleNumericInput(e.target, false);
-          }
-        });
-
-        invContainer.addEventListener("blur", (e) => {
-          if (e.target.classList.contains("num-input")) {
-            handleNumericInput(e.target, true);
-          }
-        }, true);
-
-        invContainer.addEventListener("keydown", (e) => {
-          if (e.target.classList.contains("num-input") && e.key === "Enter") {
-            e.preventDefault();
-            const inputs = Array.from(invContainer.querySelectorAll(".num-input")).filter(el => el.offsetParent !== null);
-            const idx = inputs.indexOf(e.target);
-            if (idx >= 0 && idx + 1 < inputs.length) {
-              inputs[idx + 1].focus();
-            } else {
-              e.target.blur();
-            }
-          }
-        });
-
-        // Reset current day
-        document.getElementById("btnResetDay").addEventListener("click", () => {
-          openConfirm(
-            `Reset semua angka stock opname untuk ${state.currentOutlet} tanggal ${state.currentDate} menjadi 0?`,
-            () => {
-              state.entries = {};
-              state.notes = "";
-              saveCurrentRecord();
-              syncHeaderUI();
-              renderAllTables();
-              applyFilters(false);
-              updateDashboard();
-              showToast("Data hari ini di-reset ke 0");
-            }
-          );
-        });
-
-        // Submit Daily Stock Opname -> WhatsApp Preview
-        document.getElementById("btnSubmitOpname").addEventListener("click", () => {
-          const report = buildWhatsAppReport();
-          document.getElementById("waReportPreview").textContent = report;
-          openModal("modalReport");
-        });
-
-        document.getElementById("btnOpenWhatsApp").addEventListener("click", () => {
-          const report = buildWhatsAppReport();
-          const waUrl = `https://wa.me/?text=${encodeURIComponent(report)}`;
-          window.open(waUrl, "_blank", "noopener,noreferrer");
-        });
-
-        document.getElementById("btnCopyReport").addEventListener("click", async () => {
-          const report = buildWhatsAppReport();
-          try {
-            await navigator.clipboard.writeText(report);
-            showToast("Teks laporan berhasil disalin");
-          } catch (e) {
-            showToast("Gagal menyalin otomatis, silakan salin manual");
-          }
-        });
-
-        document.getElementById("btnExportCsv").addEventListener("click", downloadCsvFile);
-        document.getElementById("btnCsvFromModal").addEventListener("click", downloadCsvFile);
-        document.getElementById("btnShareNative").addEventListener("click", triggerNativeShare);
-
-        // History Modal
-        document.getElementById("btnOpenHistory").addEventListener("click", () => {
-          renderHistoryModal();
-          openModal("modalHistory");
-        });
-
-        document.getElementById("historyList").addEventListener("click", (e) => {
-          const loadBtn = e.target.closest("[data-load-outlet]");
-          if (loadBtn) {
-            const outlet = loadBtn.dataset.loadOutlet;
-            const date = loadBtn.dataset.loadDate;
-            closeModal("modalHistory");
-            loadRecord(outlet, date);
-            showToast(`Memuat ${outlet} (${date})`);
-            return;
-          }
-
-          const delBtn = e.target.closest("[data-delete-key]");
-          if (delBtn) {
-            const key = delBtn.dataset.deleteKey;
-            const label = delBtn.dataset.deleteLabel;
-            openConfirm(`Hapus permanen riwayat stock opname ${label}?`, () => {
-              localStorage.removeItem(key);
-              if (key === getRecordStorageKey(state.currentOutlet, state.currentDate)) {
-                state.entries = {};
-                state.barista = "";
-                state.notes = "";
-                syncHeaderUI();
-                renderAllTables();
-                applyFilters(false);
-                updateDashboard();
-              }
-              updateHistoryCountBadge();
-              renderHistoryModal();
-              showToast("Riwayat dihapus");
-            });
-          }
-        });
-
-        document.getElementById("btnConfirmProceed").addEventListener("click", () => {
-          closeModal("modalConfirm");
-          if (typeof pendingConfirmAction === "function") {
-            const fn = pendingConfirmAction;
-            pendingConfirmAction = null;
-            fn();
-          }
-        });
-
-        document.querySelectorAll("[data-close-modal]").forEach((btn) => {
-          btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
-        });
-
-        document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
-          backdrop.addEventListener("click", (e) => {
-            if (e.target === backdrop) {
-              closeModal(backdrop.id);
-            }
-          });
-        });
-      }
-
-      function init() {
-        loadOutlets();
-
-        let initialOutlet = "Tedja Coffee";
-        let initialDate = getLocalTodayISO();
-
-        try {
-          const lastRaw = localStorage.getItem(LAST_SESSION_KEY);
-          if (lastRaw) {
-            const last = JSON.parse(lastRaw);
-            if (last.outlet && state.outlets.includes(last.outlet)) {
-              initialOutlet = last.outlet;
-            }
-          }
-        } catch (e) {
-          // ignore
-        }
-
-        renderCategoryTabs();
-        bindEvents();
-        loadRecord(initialOutlet, initialDate);
-        saveCurrentRecord();
-      }
-
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", init);
-      } else {
-        init();
-      }
-    })();
-  </script>
+    }
+  });
+
+  $("inventory").addEventListener("change", e => {
+    const field = e.target.dataset.field;
+    if (!field) return;
+    const ci = Number(e.target.dataset.ci);
+    const ii = Number(e.target.dataset.ii);
+    const value = Math.max(0, Number(e.target.value) || 0);
+    data.categories[ci].items[ii][field] = value;
+    persist();
+    render();
+  });
+
+  $("search").addEventListener("input", e => {
+    searchTerm = e.target.value.trim();
+    render();
+  });
+
+  $("today").textContent = new Intl.DateTimeFormat("id-ID", {
+    weekday:"short", day:"2-digit", month:"short", year:"numeric"
+  }).format(new Date());
+
+  render();
+})();
+</script>
 </body>
 </html>
