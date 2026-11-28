@@ -119,7 +119,7 @@ h1 span{color:var(--accent)}
 <div class="sheet-status" id="sheetStatus">Belum terhubung — paste Web App URL dari Apps Script.</div>
 </div>
 <div class="info">
-<div><label>BARISTA</label><input id="petugas" value="Nama" autocomplete="off"></div>
+<div><label>BARISTA</label><input id="petugas" value="Fahmi Firdaus" autocomplete="off"></div>
 <div><label>TANGGAL</label><input type="date" id="tanggal"></div>
 <div><label>OUTLET</label><select id="outlet"><option>Tedja Coffee Margahayu</option><option>Tedja Summarecon</option><option>Tedja Antapani</option><option>Tedja Saparua</option><option>Tedja Kiara Artha</option></select></div>
 <div><label>CATATAN</label><input id="catatan" placeholder="cth: Regal pecah..." autocomplete="off"></div>
@@ -134,9 +134,9 @@ h1 span{color:var(--accent)}
 <div id="inventory"></div>
 <div class="row2"><button type="button" onclick="carryFromYesterday()">↩ Opening dari Kemarin</button><button type="button" onclick="exportCSV()">⬇ Download CSV</button><button type="button" onclick="resetHariIni()">↺ Reset Hari Ini</button><button type="button" onclick="exportBackup()">💾 Backup</button><button type="button" onclick="document.getElementById('importFile').click()">📂 Restore</button><input type="file" id="importFile" accept=".json" hidden></div>
 <div class="history"><h4>📅 Riwayat Tanggal</h4><div class="history-list" id="historyList"></div></div>
-<div class="footer">OPENING HARI INI = CLOSING KEMARIN · USAGE = OPENING + PREPARE - SPOIL - CLOSING</div>
+<div class="footer">USAGE = (BARANG UTUH OPENING × BERAT) + BARANG TERPAKAI OPENING + (PREPARE × BERAT) - SPOIL - TOTAL CLOSING</div>
 </main>
-<div class="bottombar"><div class="bottom-inner"><button class="btn-accent" type="button" onclick="simpan()">SIMPAN</button></div></div>
+<div class="bottombar"><div class="bottom-inner"><button class="btn-accent" type="button" onclick="simpan()">💾 SIMPAN</button></div></div>
 <div class="modal" id="modal"><div class="modal-box"><h3>Tambah Barang</h3><label>Nama Barang</label><input id="itemName" placeholder="Contoh: Es Kopi Susu" autocomplete="off"><label>Kategori</label><select id="itemCategory"></select><label>Atau buat kategori baru</label><input id="newCategory" placeholder="Opsional" autocomplete="off"><label>Unit</label><select id="itemUnit"><option>ML</option><option>GR</option><option>PCS</option><option>LTR</option></select><label>Berat 1 Barang Utuh (opsional, 0 = tanpa berat)</label><input id="itemBerat" type="text" inputmode="decimal" placeholder="Contoh: 5000" autocomplete="off"><div class="modal-actions"><button class="cancel" id="cancelBtn" type="button">Batal</button><button class="save" id="saveBtn" type="button">Simpan Barang</button></div></div></div>
 <div class="toast" id="toast"></div>
 <script>
@@ -196,7 +196,14 @@ function blankItem(name,unit,catName){return{id:uid(),name:String(name).trim(),u
 function defaultData(){const cats={};RAW.forEach(([c,n,u])=>{if(!cats[c])cats[c]=[];cats[c].push(blankItem(n,u,c))});return{categories:Object.keys(cats).map(k=>({id:uid(),name:k,items:cats[k]}))}}
 function isValidData(d){return d&&Array.isArray(d.categories)&&d.categories.length&&d.categories.every(c=>c&&typeof c.name==='string'&&Array.isArray(c.items)&&c.items.every(i=>i&&typeof i.name==='string'))}
 function parseNum(v){if(v===''||v==null||v==='-')return 0;const n=Number(String(v).replace(',','.'));return Number.isFinite(n)?Math.max(0,n):0}
-function parseInput(v){if(v===''||v==null)return null;const t=String(v).trim().replace(',','.');if(!/^\d*\.?\d*$/.test(t)||t===''||t==='.')return 'INVALID';const n=Number(t);return Number.isFinite(n)?Math.max(0,n):'INVALID'}
+function parseInput(v){
+  if(v===''||v==null) return 0;
+  const t=String(v).trim().replace(',','.');
+  if(t===''||t==='.'||t==='-'||t==='+') return 'EDITING';
+  if(!/^\d*\.?\d*$/.test(t)) return 'INVALID';
+  const n=Number(t);
+  return Number.isFinite(n)?Math.max(0,n):'INVALID';
+}
 function normalizeData(d){if(!d||!Array.isArray(d.categories))return null;d.categories.forEach(c=>{if(!c.id)c.id=uid();if(!Array.isArray(c.items))c.items=[];c.items.forEach(i=>{if(!i.id)i.id=uid();if(!i.unit)i.unit='ML';i._cat=c.name;['oNW','oW','prepare','spoil','cNW','cW'].forEach(k=>{i[k]=parseNum(i[k])});if(i.berat==null||i.berat==='')i.berat=WEIGHTS[c.name+'|'+i.name]||WEIGHTS_BY_NAME[i.name]||0;else i.berat=parseNum(i.berat);if(i.awal!==undefined&&!i.oNW&&!i.oW)i.oNW=parseNum(i.awal);if(i.actual!==undefined&&!i.cNW&&!i.cW)i.cNW=parseNum(i.actual);delete i.awal;delete i.actual})});return d}
 function normalizeMeta(m){const base={petugas:'Fahmi Firdaus',outlet:'Tedja Coffee Margahayu',tanggal:todayLocal(),catatan:''};if(!m||typeof m!=='object')return base;return{petugas:m.petugas||m.barista||base.petugas,outlet:m.outlet||base.outlet,tanggal:isValidDateStr(m.tanggal)?m.tanggal:base.tanggal,catatan:m.catatan||''}}
 try{
@@ -233,9 +240,10 @@ function getWeight(item,catName){
 function weightTotal(item,utuh,terpakai,catName){const w=getWeight(item,catName);if(!w)return num(utuh)+num(terpakai);return num(utuh)*w+num(terpakai)}
 function totalOpening(i){return weightTotal(i,i.oNW,i.oW,i._cat)}
 function totalClosing(i){return weightTotal(i,i.cNW,i.cW,i._cat)}
-function usage(i){return totalOpening(i)+num(i.prepare)-num(i.spoil)-totalClosing(i)}
+function prepareBerat(i){const w=getWeight(i,i._cat);if(!w)return num(i.prepare);return num(i.prepare)*w}
+function usage(i){return totalOpening(i)+prepareBerat(i)-num(i.spoil)-totalClosing(i)}
 function terjual(i){return usage(i)}
-function weightTagHTML(item,catName){const w=getWeight(item,catName);if(!w)return `<div class="weight-tag" data-weight>⚖️ Berat 1 Barang Utuh belum diisi.</div>`;return `<div class="weight-tag" data-weight>⚖️ 1 Barang Utuh = <b>${w} ${esc(item.unit)}</b> &nbsp;·&nbsp; Total Berat Opening: <b>${totalOpening(item)} ${esc(item.unit)}</b> &nbsp;·&nbsp; Closing: <b>${totalClosing(item)} ${esc(item.unit)}</b></div>`}
+function weightTagHTML(item,catName){const w=getWeight(item,catName);if(!w)return `<div class="weight-tag" data-weight>⚖️ Berat 1 Barang Utuh belum diisi.</div>`;return `<div class="weight-tag" data-weight>⚖️ 1 Barang Utuh = <b>${w} ${esc(item.unit)}</b> &nbsp;·&nbsp; PREPARE ${num(item.prepare)} × ${w} = <b>${prepareBerat(item)} ${esc(item.unit)}</b> &nbsp;·&nbsp; Total Opening: <b>${totalOpening(item)} ${esc(item.unit)}</b> &nbsp;·&nbsp; Closing: <b>${totalClosing(item)} ${esc(item.unit)}</b></div>`}
 function persistMeta(){store.meta={petugas:safeVal("petugas","Fahmi Firdaus"),outlet:safeVal("outlet","Tedja Coffee Margahayu"),tanggal:isValidDateStr(safeVal("tanggal",""))?safeVal("tanggal",""):todayLocal(),catatan:safeVal("catatan","")};persist(true)}
 function loadMeta(){store.meta=normalizeMeta(store.meta);setSafeVal("petugas",store.meta.petugas||'Fahmi Firdaus');const el=$("outlet");if(el){let opt=[...el.options].find(o=>o.value===store.meta.outlet);if(!opt&&store.meta.outlet){opt=document.createElement('option');opt.value=store.meta.outlet;opt.textContent=store.meta.outlet;el.appendChild(opt)}if(opt)el.value=store.meta.outlet}setSafeVal("tanggal",store.meta.tanggal||todayLocal());setSafeVal("catatan",store.meta.catatan||'');currentDate=safeVal("tanggal",todayLocal())||todayLocal();data=getData();updateCarryBanner();loadSheetSettings()}
 function loadSheetSettings(){try{setSafeVal("sheetUrl",localStorage.getItem(SHEET_KEY)||'');const sm=$("sheetMode");if(sm)sm.value=localStorage.getItem(SHEET_MODE_KEY)||'both';updateSheetStatus()}catch{}}
@@ -252,7 +260,7 @@ function updateOneItemUI(inputEl,item){
   const t=usage(item);
   const diff=a.querySelector('.item-diff');if(diff)diff.innerHTML=`TOTAL OPEN: ${totalOpening(item)} ${esc(item.unit)}<br>TOTAL CLOSE: ${totalClosing(item)} ${esc(item.unit)}<br>USAGE: <span style="color:${t<0?'var(--red)':'var(--green-dark)'}">${t}</span>`;
   const sold=a.querySelector('.sold-val');if(sold){sold.textContent=t+' '+item.unit;sold.className='sold-val '+(t<0?'negative':'')}
-  const wt=a.querySelector('[data-weight]');if(wt){const w=getWeight(item,item._cat);wt.innerHTML=!w?'⚖️ Berat 1 Barang Utuh belum diisi.':`⚖️ 1 Barang Utuh = <b>${w} ${esc(item.unit)}</b> &nbsp;·&nbsp; Total Berat Opening: <b>${totalOpening(item)} ${esc(item.unit)}</b> &nbsp;·&nbsp; Closing: <b>${totalClosing(item)} ${esc(item.unit)}</b>`}
+  const wt=a.querySelector('[data-weight]');if(wt){const w=getWeight(item,item._cat);wt.innerHTML=!w?'⚖️ Berat 1 Barang Utuh belum diisi.':`⚖️ 1 Barang Utuh = <b>${w} ${esc(item.unit)}</b> &nbsp;·&nbsp; PREPARE ${num(item.prepare)} × ${w} = <b>${prepareBerat(item)} ${esc(item.unit)}</b> &nbsp;·&nbsp; Total Opening: <b>${totalOpening(item)} ${esc(item.unit)}</b> &nbsp;·&nbsp; Closing: <b>${totalClosing(item)} ${esc(item.unit)}</b>`}
   const sec=inputEl.closest('.category');if(sec){const cat=data.categories.find(c=>c.id===sec.dataset.catid);if(cat){const term=searchTerm.toLowerCase();const vis=cat.items.filter(x=>x.name.toLowerCase().includes(term));const sp=vis.reduce((acc,i)=>acc+num(i.spoil),0);const meta=sec.querySelector('.cat-meta');if(meta)meta.textContent=vis.length+' barang · Spoil '+sp}}
 }
 function render(){
@@ -263,7 +271,7 @@ function render(){
     html+=`<section class="category${closed}" data-catid="${cat.id}"><button type="button" class="cat-head" data-toggle="${cat.id}"><div><div class="cat-name">${esc(cat.name)}</div><div class="cat-meta">${vis.length} barang · Spoil ${sp}</div></div><span class="chevron">⌄</span></button><div class="items">`;
     vis.forEach(item=>{
       const t=usage(item);
-      html+=`<article class="item" data-itemid="${item.id}"><div class="item-top"><div class="item-name">${esc(item.name)}<span class="item-unit">${esc(item.unit)}</span></div><div class="item-diff">TOTAL OPEN: ${totalOpening(item)} ${esc(item.unit)}<br>TOTAL CLOSE: ${totalClosing(item)} ${esc(item.unit)}<br>USAGE: <span style="color:${t<0?'var(--red)':'var(--green-dark)'}">${t}</span></div></div>${weightTagHTML(item,cat.name)}<div class="group"><div class="group-title"><span>OPENING</span><span>Total: <b data-total="o">${totalOpening(item)}</b> ${esc(item.unit)}</span></div><div class="inputs"><div class="field"><label>Barang Utuh</label><input type="text" inputmode="decimal" autocomplete="off" value="${num(item.oNW)}" data-field="oNW" data-itemid="${item.id}"></div><div class="field"><label>Barang Terpakai</label><input type="text" inputmode="decimal" autocomplete="off" value="${num(item.oW)}" data-field="oW" data-itemid="${item.id}"></div></div></div><div class="group"><div class="group-title"><span>PREPARE &amp; SPOIL</span><span></span></div><div class="inputs"><div class="field"><label>PREPARE</label><input type="text" inputmode="decimal" autocomplete="off" value="${num(item.prepare)}" data-field="prepare" data-itemid="${item.id}"></div><div class="field"><label>SPOIL</label><input type="text" inputmode="decimal" autocomplete="off" value="${num(item.spoil)}" data-field="spoil" data-itemid="${item.id}"></div></div></div><div class="group"><div class="group-title"><span>CLOSING</span><span>Total: <b data-total="c">${totalClosing(item)}</b> ${esc(item.unit)}</span></div><div class="inputs"><div class="field"><label>Barang Utuh</label><input type="text" inputmode="decimal" autocomplete="off" value="${num(item.cNW)}" data-field="cNW" data-itemid="${item.id}"></div><div class="field"><label>Barang Terpakai</label><input type="text" inputmode="decimal" autocomplete="off" value="${num(item.cW)}" data-field="cW" data-itemid="${item.id}"></div></div></div><div class="sold-box"><div><small>USAGE</small></div><strong class="sold-val ${t<0?'negative':''}">${t} ${esc(item.unit)}</strong></div></article>`
+      html+=`<article class="item" data-itemid="${item.id}"><div class="item-top"><div class="item-name">${esc(item.name)}<span class="item-unit">${esc(item.unit)}</span></div><div class="item-diff">TOTAL OPEN: ${totalOpening(item)} ${esc(item.unit)}<br>TOTAL CLOSE: ${totalClosing(item)} ${esc(item.unit)}<br>USAGE: <span style="color:${t<0?'var(--red)':'var(--green-dark)'}">${t}</span></div></div>${weightTagHTML(item,cat.name)}<div class="group"><div class="group-title"><span>OPENING</span><span>Total: <b data-total="o">${totalOpening(item)}</b> ${esc(item.unit)}</span></div><div class="inputs"><div class="field"><label>Barang Utuh</label><input type="text" inputmode="decimal" autocomplete="off" value="${num(item.oNW)===0?'':num(item.oNW)}" data-field="oNW" data-itemid="${item.id}"></div><div class="field"><label>Barang Terpakai</label><input type="text" inputmode="decimal" autocomplete="off" value="${num(item.oW)===0?'':num(item.oW)}" data-field="oW" data-itemid="${item.id}"></div></div></div><div class="group"><div class="group-title"><span>PREPARE &amp; SPOIL</span><span></span></div><div class="inputs"><div class="field"><label>PREPARE (× Berat)</label><input type="text" inputmode="decimal" autocomplete="off" value="${num(item.prepare)===0?'':num(item.prepare)}" data-field="prepare" data-itemid="${item.id}"></div><div class="field"><label>SPOIL</label><input type="text" inputmode="decimal" autocomplete="off" value="${num(item.spoil)===0?'':num(item.spoil)}" data-field="spoil" data-itemid="${item.id}"></div></div></div><div class="group"><div class="group-title"><span>CLOSING</span><span>Total: <b data-total="c">${totalClosing(item)}</b> ${esc(item.unit)}</span></div><div class="inputs"><div class="field"><label>Barang Utuh</label><input type="text" inputmode="decimal" autocomplete="off" value="${num(item.cNW)===0?'':num(item.cNW)}" data-field="cNW" data-itemid="${item.id}"></div><div class="field"><label>Barang Terpakai</label><input type="text" inputmode="decimal" autocomplete="off" value="${num(item.cW)===0?'':num(item.cW)}" data-field="cW" data-itemid="${item.id}"></div></div></div><div class="sold-box"><div><small>USAGE</small></div><strong class="sold-val ${t<0?'negative':''}">${t} ${esc(item.unit)}</strong></div></article>`
     });
     html+=`</div></section>`
   });
@@ -284,21 +292,49 @@ const saveBtn=$("saveBtn");if(saveBtn)saveBtn.addEventListener("click",()=>{
   else{cat=data.categories.find(c=>c.id===safeVal("itemCategory",""));if(!cat)return toast("Buat kategori terlebih dahulu");catName=cat.name}
   if(cat.items.some(i=>i.name.toLowerCase()===name.toLowerCase()))return toast("Barang sudah ada di kategori ini");
   const ni=blankItem(name,safeVal("itemUnit","ML"),catName);
-  const beratInput=parseInput(safeVal("itemBerat",""));if(beratInput!=='INVALID'&&beratInput!=null)ni.berat=beratInput;
+  const beratInput=parseInput(safeVal("itemBerat",""));if(beratInput==='INVALID'||beratInput==='EDITING')return toast("Berat tidak valid");if(beratInput!=null)ni.berat=beratInput;
   const prev=getPrevDate(currentDate);if(prev){const p=findPrevItem(store.byDate[prev],cat.name,name);if(p){ni.oNW=parseNum(p.cNW);ni.oW=parseNum(p.cW)}}
   cat.items.push(ni);closedCats.delete(cat.id);persist(true);render();closeModal();toast("Barang berhasil ditambahkan")
 });
 const inv=$("inventory");
 if(inv){
-inv.addEventListener("click",e=>{const t=e.target.closest("[data-toggle]");if(t){const id=t.dataset.toggle;const sec=t.closest(".category");if(closedCats.has(id)){closedCats.delete(id);if(sec)sec.classList.remove("closed")}else{closedCats.add(id);if(sec)sec.classList.add("closed")}persist(true);return}});
+inv.addEventListener("click",e=>{
+  const t=e.target.closest("[data-toggle]");if(t){const id=t.dataset.toggle;const sec=t.closest(".category");if(closedCats.has(id)){closedCats.delete(id);if(sec)sec.classList.remove("closed")}else{closedCats.add(id);if(sec)sec.classList.add("closed")}persist(true);return}});
+// FIX UTAMA: angka bisa dihapus / diubah
+// - input kosong -> data jadi 0, tapi kotak tetap kosong (gak balik ke angka lama)
+// - jangan pernah re-render list saat ngetik, cuma update total
 inv.addEventListener("input",e=>{
-  const f=e.target.dataset.field;if(!f)return;const found=findItem(e.target.dataset.itemid);if(!found)return;
-  const parsed=parseInput(e.target.value);if(parsed==='INVALID'){e.target.classList.add('invalid');return}
-  e.target.classList.remove('invalid');if(parsed!==null)found.item[f]=parsed;
-  persist();updateOneItemUI(e.target,found.item);updateStats()
+  const f=e.target.dataset.field;if(!f)return;
+  const found=findItem(e.target.dataset.itemid);if(!found)return;
+  const raw=e.target.value;
+  if(raw.trim()===''){ found.item[f]=0; e.target.classList.remove('invalid'); persist(); updateOneItemUI(e.target,found.item); updateStats(); return; }
+  const parsed=parseInput(raw);
+  if(parsed==='INVALID'){ e.target.classList.add('invalid'); return; }
+  if(parsed==='EDITING'){ e.target.classList.remove('invalid'); return; }
+  e.target.classList.remove('invalid');
+  found.item[f]=parsed;
+  persist(); updateOneItemUI(e.target,found.item); updateStats();
 });
-inv.addEventListener("focusout",e=>{const f=e.target.dataset.field;if(!f)return;const found=findItem(e.target.dataset.itemid);if(!found)return;e.target.classList.remove('invalid');e.target.value=num(found.item[f])===0?'':num(found.item[f]);persist(true);updateOneItemUI(e.target,found.item)});
-inv.addEventListener("focusin",e=>{if(e.target.dataset.field&&e.target.value==='0')e.target.value=''});
+inv.addEventListener("focusout",e=>{
+  const f=e.target.dataset.field;if(!f)return;
+  const found=findItem(e.target.dataset.itemid);if(!found)return;
+  e.target.classList.remove('invalid');
+  const raw=e.target.value.trim();
+  if(raw===''){ found.item[f]=0; e.target.value=''; }
+  else{
+    const parsed=parseInput(raw);
+    if(parsed==='INVALID'||parsed==='EDITING'){ found.item[f]=0; e.target.value=''; }
+    else{ found.item[f]=parsed; e.target.value=parsed===0?'':String(parsed); }
+  }
+  persist(true); updateOneItemUI(e.target,found.item);
+});
+inv.addEventListener("focusin",e=>{
+  if(e.target.dataset.field){
+    // kalau isinya 0 / kosong, kosongin biar langsung ketik angka baru
+    if(e.target.value==='0') e.target.value='';
+    e.target.select();
+  }
+});
 }
 const searchEl=$("search");if(searchEl)searchEl.addEventListener("input",e=>{searchTerm=e.target.value.trim();render()});
 const histEl=$("historyList");if(histEl)histEl.addEventListener("click",e=>{const b=e.target.closest("[data-hist]");if(!b)return;setSafeVal("tanggal",b.dataset.hist);switchDate()});
@@ -308,7 +344,7 @@ const tanggalEl=$("tanggal");if(tanggalEl)tanggalEl.addEventListener("change",sw
 const todayEl=$("today");if(todayEl)todayEl.textContent=new Intl.DateTimeFormat("id-ID",{weekday:"short",day:"2-digit",month:"short",year:"numeric"}).format(new Date());
 try{applyTheme(localStorage.getItem(THEME_KEY)||'light')}catch{applyTheme('light')}
 loadMeta();if(!isValidDateStr(safeVal("tanggal",""))){setSafeVal("tanggal",todayLocal());currentDate=todayLocal();data=getData()}
-function buildSheetPayload(){const items=[];data.categories.forEach(cat=>{cat.items.forEach(x=>{items.push({kategori:cat.name,nama:x.name,unit:x.unit,berat1x:getWeight(x,cat.name),oNW:num(x.oNW),oW:num(x.oW),oTotal:totalOpening(x),oBerat:totalOpening(x),prepare:num(x.prepare),spoil:num(x.spoil),cNW:num(x.cNW),cW:num(x.cW),cTotal:totalClosing(x),cBerat:totalClosing(x),terjual:usage(x),usage:usage(x)})})});const p=safeVal("petugas","");return{tanggal:safeVal("tanggal",currentDate)||currentDate,outlet:safeVal("outlet",""),petugas:p,barista:p,catatan:safeVal("catatan",""),mode:safeVal("sheetMode","both")||'both',items}}
+function buildSheetPayload(){const items=[];data.categories.forEach(cat=>{cat.items.forEach(x=>{items.push({kategori:cat.name,nama:x.name,unit:x.unit,berat1x:getWeight(x,cat.name),oNW:num(x.oNW),oW:num(x.oW),oTotal:totalOpening(x),oBerat:totalOpening(x),prepare:num(x.prepare),prepareBerat:prepareBerat(x),spoil:num(x.spoil),cNW:num(x.cNW),cW:num(x.cW),cTotal:totalClosing(x),cBerat:totalClosing(x),terjual:usage(x),usage:usage(x)})})});const p=safeVal("petugas","");return{tanggal:safeVal("tanggal",currentDate)||currentDate,outlet:safeVal("outlet",""),petugas:p,barista:p,catatan:safeVal("catatan",""),mode:safeVal("sheetMode","both")||'both',items}}
 async function postToSheet(payload){
   const url=safeVal("sheetUrl","").trim();if(!url)throw new Error("Spreadsheet URL belum diisi");if(!url.startsWith("https://script.google.com/"))throw new Error("URL harus Web App Apps Script (script.google.com)");
   let res;try{res=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)})}catch{throw new Error("Gagal konek ke Apps Script — cek internet / URL")}
@@ -324,7 +360,7 @@ window.testSheet=()=>sendToSheet(true);
 window.carryFromYesterday=()=>{const pd=getPrevDate(currentDate);if(!pd)return toast("Belum ada data kemarin");const prev=store.byDate[pd];if(!isValidData(prev))return toast("Data kemarin tidak valid");if(!confirm("Salin Closing "+pd+" jadi Opening "+currentDate+"? Opening yang sekarang akan ketimpa."))return;let copied=0;data.categories.forEach(cat=>{cat.items.forEach(it=>{const p=findPrevItem(prev,cat.name,it.name);if(p){it.oNW=parseNum(p.cNW);it.oW=parseNum(p.cW);copied++}})});store._lastCarry={prevDate:pd,copied};persist(true);updateCarryBanner();render();toast("Opening disalin dari "+pd+" ("+copied+" barang)")};
 window.simpan=()=>{persist(true);persistMeta();toast("Tersimpan!")};
 window.resetHariIni=()=>{if(confirm("Reset data tanggal "+currentDate+" jadi 0? Opening tidak ikut ke-reset, cuma Prepare/Spoil/Closing.")){data.categories.forEach(c=>c.items.forEach(i=>{i.prepare=0;i.spoil=0;i.cNW=0;i.cW=0}));persist(true);render();toast("Berhasil direset (Opening aman)")}};
-window.exportCSV=()=>{let csv='Tanggal,Outlet,Barista,Kategori,Nama,Unit,Berat 1 Barang Utuh,Opening Barang Utuh,Opening Barang Terpakai,Opening Total,Prepare,Spoil,Closing Barang Utuh,Closing Barang Terpakai,Closing Total,Usage,Catatan\r\n';const d=safeVal("tanggal",currentDate)||currentDate;data.categories.forEach(cat=>{cat.items.forEach(x=>{csv+=`${escCsv(d)},${escCsv(safeVal("outlet",""))},${escCsv(safeVal("petugas",""))},${escCsv(cat.name)},${escCsv(x.name)},${escCsv(x.unit)},${getWeight(x,cat.name)},${x.oNW},${x.oW},${totalOpening(x)},${x.prepare},${x.spoil},${x.cNW},${x.cW},${totalClosing(x)},${usage(x)},${escCsv(safeVal("catatan",""))}\r\n`})});const blob=new Blob(["\ufeff"+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='stock-opname-'+d+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+window.exportCSV=()=>{let csv='Tanggal,Outlet,Barista,Kategori,Nama,Unit,Berat 1 Barang Utuh,Opening Barang Utuh,Opening Barang Terpakai,Opening Total,Prepare,Prepare Berat,Spoil,Closing Barang Utuh,Closing Barang Terpakai,Closing Total,Usage,Catatan\r\n';const d=safeVal("tanggal",currentDate)||currentDate;data.categories.forEach(cat=>{cat.items.forEach(x=>{csv+=`${escCsv(d)},${escCsv(safeVal("outlet",""))},${escCsv(safeVal("petugas",""))},${escCsv(cat.name)},${escCsv(x.name)},${escCsv(x.unit)},${getWeight(x,cat.name)},${x.oNW},${x.oW},${totalOpening(x)},${x.prepare},${prepareBerat(x)},${x.spoil},${x.cNW},${x.cW},${totalClosing(x)},${usage(x)},${escCsv(safeVal("catatan",""))}\r\n`})});const blob=new Blob(["\ufeff"+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='stock-opname-'+d+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 window.exportBackup=()=>{const blob=new Blob([JSON.stringify(store,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tedja-backup-'+todayLocal()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast("Backup di-download")};
 const importFileEl=$("importFile");if(importFileEl)importFileEl.addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(r.result);if(!p||!p.byDate)throw new Error('format salah');store=p;store.meta=normalizeMeta(store.meta);Object.values(store.byDate).forEach(d=>{if(isValidData(d))normalizeData(d)});persist(true);loadMeta();render();toast("Restore berhasil")}catch{toast("File backup tidak valid")}};r.readAsText(f);e.target.value=''});
 window.addEventListener("pagehide",()=>{persist(true)});
@@ -333,4 +369,4 @@ updateCarryBanner();render();
 })();
 </script>
 </body>
-</html>
+  </html>
