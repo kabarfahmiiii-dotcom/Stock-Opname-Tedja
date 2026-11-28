@@ -5,26 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111412">
 <title>TEDJA - Daily Stock Opname</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+/* Lexend offline: kalau udah pernah kebuka sekali, font ke-cache + kalau Lexend udah ke-install di HP langsung kepake */
+@font-face{font-family:"Lexend";font-style:normal;font-weight:400;src:local("Lexend"),local("Lexend-Regular")}
+@font-face{font-family:"Lexend";font-style:normal;font-weight:500;src:local("Lexend Medium"),local("Lexend-Medium"),local("Lexend")}
+@font-face{font-family:"Lexend";font-style:normal;font-weight:600;src:local("Lexend SemiBold"),local("Lexend-SemiBold"),local("Lexend")}
+@font-face{font-family:"Lexend";font-style:normal;font-weight:700;src:local("Lexend Bold"),local("Lexend-Bold"),local("Lexend")}
+@font-face{font-family:"Lexend";font-style:normal;font-weight:800;src:local("Lexend ExtraBold"),local("Lexend-ExtraBold"),local("Lexend")}
 :root{--bg:#111412;--panel:#1B201D;--panel2:#222925;--gold:#D5B875;--green:#80B69A;--red:#DF8585;--text:#F2F1EB;--muted:#929B94;--line:#303832}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
-button,input,select,textarea{font:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Lexend",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:"Lexend",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 button{cursor:pointer}
 .app{max-width:760px;margin:auto;padding:24px 17px 120px}
 header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;gap:12px}
 .brand{font-size:11px;letter-spacing:3px;color:var(--gold);font-weight:800}
 .subtitle{color:var(--muted);font-size:12px;margin-top:6px}
 .date{font-size:11px;color:var(--muted);text-align:right;white-space:nowrap;padding-top:4px}
-h1{font-size:25px;letter-spacing:-.8px;margin:5px 0 0;line-height:1.1}
+h1{font-size:25px;letter-spacing:-.8px;margin:5px 0 0;line-height:1.1;font-weight:700}
 h1 span{color:var(--gold)}
 .info{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.info label{font-size:10px;color:var(--muted);display:block;margin-bottom:6px;letter-spacing:.5px}
-.info input,.info select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px;outline:none}
+.info label{font-size:10px;color:var(--muted);display:block;margin-bottom:6px;letter-spacing:.5px;font-weight:500}
+.info input,.info select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px;outline:none;font-weight:500}
 .info input:focus,.info select:focus{border-color:var(--gold)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px 12px}
-.stat small{color:var(--muted);font-size:10px;display:block;margin-bottom:9px;letter-spacing:.5px}
+.stat small{color:var(--muted);font-size:10px;display:block;margin-bottom:9px;letter-spacing:.5px;font-weight:500}
 .stat strong{font-size:22px;font-weight:700}
 .stat .gold{color:var(--gold)}
 .toolbar{display:flex;gap:9px;margin-bottom:13px}
@@ -34,7 +43,7 @@ h1 span{color:var(--gold)}
 .search:before{content:"⌕";position:absolute;left:14px;top:8px;color:var(--muted);font-size:22px}
 .add-btn{border:0;background:var(--gold);color:#171918;border-radius:12px;padding:0 17px;font-size:23px;font-weight:600}
 .section-head{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 12px}
-.section-head h2{font-size:14px;margin:0}
+.section-head h2{font-size:14px;margin:0;font-weight:600}
 .section-head span{color:var(--muted);font-size:11px}
 .category{background:var(--panel);border:1px solid var(--line);border-radius:15px;margin-bottom:11px;overflow:hidden}
 .cat-head{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:transparent;color:var(--text);padding:16px;text-align:left}
@@ -52,8 +61,8 @@ h1 span{color:var(--gold)}
 .item-diff.negative{color:var(--red)}
 .item-diff.positive{color:var(--green)}
 .inputs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:12px}
-.field label{display:block;font-size:9px;color:var(--muted);margin-bottom:6px;letter-spacing:.5px}
-.field input{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px;outline:none}
+.field label{display:block;font-size:9px;color:var(--muted);margin-bottom:6px;letter-spacing:.5px;font-weight:500}
+.field input{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px;outline:none;font-weight:600}
 .field input:focus{border-color:var(--gold)}
 .item-actions{display:flex;justify-content:flex-end;margin-top:9px}
 .delete{color:var(--muted);background:none;border:0;font-size:10px;padding:4px}
@@ -65,19 +74,19 @@ h1 span{color:var(--gold)}
 .btn-gold{background:var(--gold);color:#171918}
 .btn-wa{background:#25D366;color:#fff}
 .row2{display:flex;gap:9px;margin-top:10px}
-.row2 button{flex:1;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:11px;font-size:12px}
+.row2 button{flex:1;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:11px;font-size:12px;font-weight:500}
 .modal{position:fixed;inset:0;background:#000a;z-index:10;display:none;align-items:flex-end;justify-content:center}
 .modal.show{display:flex}
 .modal-box{background:var(--panel);border:1px solid var(--line);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 19px calc(25px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
-.modal-box h3{margin:0 0 18px;font-size:17px}
+.modal-box h3{margin:0 0 18px;font-size:17px;font-weight:700}
 .modal-box label{display:block;color:var(--muted);font-size:11px;margin:13px 0 7px}
 .modal-box input,.modal-box select{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);outline:none}
-.modal-box pre{white-space:pre-wrap;font-size:12px;line-height:1.5;margin:12px 0 0;font-family:inherit}
+.modal-box pre{white-space:pre-wrap;font-size:12px;line-height:1.5;margin:12px 0 0;font-family:"Lexend",sans-serif}
 .modal-actions{display:flex;gap:9px;margin-top:20px}
 .modal-actions button{flex:1;border-radius:10px;padding:13px;border:0;font-weight:700}
 .cancel{background:var(--panel2);color:var(--text)}
 .save{background:var(--gold);color:#171918}
-.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--gold);color:#171918;padding:11px 17px;border-radius:30px;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:20;white-space:nowrap}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--gold);color:#171918;padding:11px 17px;border-radius:30px;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:20;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
 .toast.show{opacity:1}
 @media(min-width:600px){.app{padding-top:35px}.modal{align-items:center}.modal-box{border-radius:20px;padding:25px}}
 </style>
@@ -86,10 +95,10 @@ h1 span{color:var(--gold)}
 <main class="app">
 <header><div><div class="brand">TEDJA / INVENTORY</div><h1>Daily Stock <span>Opname.</span></h1><div class="subtitle">Inventory management system</div></div><div class="date" id="today"></div></header>
 <div class="info">
-<div><label>PETUGAS</label><input id="petugas" value="Fahmi Firdaus"></div>
+<div><label>PETUGAS</label><input id="petugas" value="Fahmi Firdaus" autocomplete="off"></div>
 <div><label>TANGGAL</label><input type="date" id="tanggal"></div>
-<div><label>OUTLET</label><select id="outlet"><option>Tedja Coffee</option><option>Tedja Margahayu</option><option>Tedja Summarecon</option><option>Tedja Saparua</option><option>Tedja Aceh</option><option>Tedja Kiara Artha</option></select></div>
-<div><label>CATATAN</label><input id="catatan" placeholder="cth: Regal pecah..."></div>
+<div><label>OUTLET</label><select id="outlet"><option>Tedja Coffee Margahayu</option><option>Tedja Summarecon</option><option>Tedja Antapani</option><option>Tedja Saparua</option><option>Tedja Kiara Artha</option></select></div>
+<div><label>CATATAN</label><input id="catatan" placeholder="cth: Regal pecah..." autocomplete="off"></div>
 </div>
 <section class="stats">
 <div class="stat"><small>TOTAL ITEMS</small><strong id="totalItems">0</strong></div>
@@ -99,16 +108,25 @@ h1 span{color:var(--gold)}
 <div class="toolbar"><div class="search"><input id="search" placeholder="Cari nama barang..." autocomplete="off"></div><button class="add-btn" id="addBtn" aria-label="Tambah barang">+</button></div>
 <div class="section-head"><h2>Inventory List</h2><span id="itemCount">0 barang</span></div>
 <div id="inventory"></div>
-<div class="row2"><button onclick="exportCSV()">⬇ Download CSV</button><button onclick="resetHariIni()">↺ Reset Hari Ini</button><button onclick="previewLaporan()">👁 Preview WA</button></div>
+<div class="row2"><button type="button" onclick="exportCSV()">⬇ Download CSV</button><button type="button" onclick="resetHariIni()">↺ Reset Hari Ini</button><button type="button" onclick="previewLaporan()">👁 Preview WA</button></div>
 <div class="footer">TEDJA DAILY STOCK OPNAME · LOCAL INVENTORY</div>
 </main>
-<div class="bottombar"><div class="bottom-inner"><button class="btn-gold" onclick="simpan()">💾 SIMPAN</button><button class="btn-wa" onclick="kirimWA()">KIRIM WA</button></div></div>
-<div class="modal" id="modal"><div class="modal-box"><h3>Tambah Barang</h3><label>Nama Barang</label><input id="itemName" placeholder="Contoh: Es Kopi Susu"><label>Kategori</label><select id="itemCategory"></select><label>Atau buat kategori baru</label><input id="newCategory" placeholder="Opsional"><div class="modal-actions"><button class="cancel" id="cancelBtn">Batal</button><button class="save" id="saveBtn">Simpan Barang</button></div></div></div>
-<div class="modal" id="previewModal"><div class="modal-box"><h3>Preview Laporan WA</h3><pre id="previewText"></pre><div class="modal-actions"><button class="cancel" onclick="tutupPreview()">Tutup</button><button class="save" onclick="kirimWA()">Kirim WA</button></div></div></div>
+<div class="bottombar"><div class="bottom-inner"><button class="btn-gold" type="button" onclick="simpan()">💾 SIMPAN</button><button class="btn-wa" type="button" onclick="kirimWA()">KIRIM WA</button></div></div>
+<div class="modal" id="modal"><div class="modal-box"><h3>Tambah Barang</h3><label>Nama Barang</label><input id="itemName" placeholder="Contoh: Es Kopi Susu" autocomplete="off"><label>Kategori</label><select id="itemCategory"></select><label>Atau buat kategori baru</label><input id="newCategory" placeholder="Opsional" autocomplete="off"><div class="modal-actions"><button class="cancel" id="cancelBtn" type="button">Batal</button><button class="save" id="saveBtn" type="button">Simpan Barang</button></div></div></div>
+<div class="modal" id="previewModal"><div class="modal-box"><h3>Preview Laporan WA</h3><pre id="previewText"></pre><div class="modal-actions"><button class="cancel" type="button" onclick="tutupPreview()">Tutup</button><button class="save" type="button" onclick="kirimWA()">Kirim WA</button></div></div></div>
 <div class="toast" id="toast"></div>
 <script>
+// Service Worker inline biar Lexend ke-cache & tetap Lexend pas offline
+if('serviceWorker' in navigator){
+  const swCode = `const C='tedja-lexend-v1';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap'])).catch(()=>{}))});self.addEventListener('fetch',e=>{if(e.request.url.includes('fonts.g')||e.request.url.includes('fonts.gstatic')){e.respondWith(caches.match(e.request).then(h=>h||fetch(e.request).then(r=>{let cl=r.clone();caches.open(C).then(c=>c.put(e.request,cl));return r}).catch(()=>h)))}})`;
+  const blob = new Blob([swCode],{type:'text/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+  // Preload font biar langsung ke-cache
+  if(document.fonts && document.fonts.load){document.fonts.load('700 20px Lexend');document.fonts.load('600 14px Lexend');document.fonts.load('400 14px Lexend');}
+}
 (()=>{
 const KEY="tedja_daily_stock_v2";
+const META_KEY="tedja_daily_stock_meta_v2";
 const RAW=[
 ["PREPARE ON STOCK","Es Kopi Susu"],["PREPARE ON STOCK","Creamer"],["PREPARE ON STOCK","Gula Aren"],["PREPARE ON STOCK","Simple Syrup"],["PREPARE ON STOCK","Cream Cheese"],["PREPARE ON STOCK","Milk Base"],["PREPARE ON STOCK","Black Tea"],["PREPARE ON STOCK","Lemon Tea"],["PREPARE ON STOCK","Lychee Tea"],["PREPARE ON STOCK","Espresso"],["PREPARE ON STOCK","Lemon Fresh"],
 ["BEANS","Espresso Beans"],["BEANS","Gayo"],["BEANS","Malabar"],["BEANS","Talegong"],["BEANS","Ciwidey"],["BEANS","Mekarwangi"],["BEANS","Halu"],["BEANS","Kamojang"],
@@ -124,33 +142,48 @@ const RAW=[
 ["PACKAGING","Keresek TA Uk 1 Cup"],["PACKAGING","Keresek TA Uk 15"],["PACKAGING","Keresek TA Uk 24"],["PACKAGING","Sedotan Ice"],["PACKAGING","Sedotan Hot"],["PACKAGING","Cup Holder Uk 2 Cup"],["PACKAGING","Cup Holder Uk 4 Cup"],["PACKAGING","Sumpit"],["PACKAGING","Sendok TA"],["PACKAGING","Thermal Roll"],["PACKAGING","Kabel Ties"],
 ["UTENSIL","Trash Bag Besar"],["UTENSIL","Trash Bag Kecil"],["UTENSIL","Trash Bag Knock Box"],["UTENSIL","Tissue See-U"],["UTENSIL","Hand Towels Tissue"],["UTENSIL","Freshener"],["UTENSIL","Fly Trap"],["UTENSIL","Hand Soap"],["UTENSIL","Dish Soap"],["UTENSIL","Glass Cleaner"],["UTENSIL","Detergent"],["UTENSIL","Floor Cleaner"],["UTENSIL","Puro Cleaner"]
 ];
-function defaultData(){let cats={};RAW.forEach(([c,n])=>{if(!cats[c])cats[c]=[];cats[c].push({name:n,prepare:0,awal:0,actual:0})});return{categories:Object.keys(cats).map(k=>({name:k,items:cats[k]}))}}
-let data;try{let s=localStorage.getItem(KEY);data=s?JSON.parse(s):defaultData()}catch{data=defaultData()}
+function uid(){return 'id_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7)}
+function todayLocal(){let d=new Date();let y=d.getFullYear();let m=String(d.getMonth()+1).padStart(2,'0');let day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day}
+function defaultData(){let cats={};RAW.forEach(([c,n])=>{if(!cats[c])cats[c]=[];cats[c].push({id:uid(),name:n,prepare:0,awal:0,actual:0})});return{categories:Object.keys(cats).map(k=>({id:uid(),name:k,items:cats[k]}))}}
+function isValidData(d){return d&&Array.isArray(d.categories)&&d.categories.length&&d.categories.every(c=>c&&typeof c.name==='string'&&Array.isArray(c.items)&&c.items.every(i=>i&&typeof i.name==='string'))}
+function normalizeData(d){d.categories.forEach(c=>{if(!c.id)c.id=uid();c.items.forEach(i=>{if(!i.id)i.id=uid();i.prepare=Number(i.prepare)||0;i.awal=Number(i.awal)||0;i.actual=Number(i.actual)||0})});return d}
+let data;try{let s=localStorage.getItem(KEY);let parsed=s?JSON.parse(s):null;data=isValidData(parsed)?normalizeData(parsed):defaultData()}catch{data=defaultData()}
+let closedCats=new Set();
 let searchTerm="";
 const $=id=>document.getElementById(id);
-const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function persist(){localStorage.setItem(KEY,JSON.stringify(data));updateStats()}
-function toast(m){$("toast").textContent=m;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1800)}
-function updateStats(){let items=data.categories.flatMap(c=>c.items);$("totalItems").textContent=items.length;$("totalCats").textContent=data.categories.length;$("shortage").textContent=items.filter(i=>Number(i.actual)<(Number(i.awal)+Number(i.prepare))).length;$("itemCount").textContent=items.length+" barang"}
-function render(){let host=$("inventory");let term=searchTerm.toLowerCase();let html="";data.categories.forEach((cat,ci)=>{let visible=cat.items.map((item,ii)=>({...item,ii})).filter(x=>x.name.toLowerCase().includes(term));if(term&&!visible.length)return;let shortage=visible.filter(i=>Number(i.actual)<(Number(i.awal)+Number(i.prepare))).length;html+=`<section class="category" data-category="${ci}"><button class="cat-head" data-toggle="${ci}"><div><div class="cat-name">${esc(cat.name)}</div><div class="cat-meta">${visible.length} barang · ${shortage} selisih kurang</div></div><span class="chevron">⌄</span></button><div class="items">`;visible.forEach(item=>{let diff=Number(item.actual)-(Number(item.awal)+Number(item.prepare));let cls=diff<0?"negative":diff>0?"positive":"";let label=diff>0?"+"+diff:diff;html+=`<article class="item"><div class="item-top"><div class="item-name">${esc(item.name)}</div><div class="item-diff ${cls}">Selisih: ${label}</div></div><div class="inputs"><div class="field"><label>PREPARE</label><input type="number" min="0" inputmode="decimal" value="${Number(item.prepare)}" data-field="prepare" data-ci="${ci}" data-ii="${item.ii}"></div><div class="field"><label>AWAL</label><input type="number" min="0" inputmode="decimal" value="${Number(item.awal)}" data-field="awal" data-ci="${ci}" data-ii="${item.ii}"></div><div class="field"><label>AKHIR / ACTUAL</label><input type="number" min="0" inputmode="decimal" value="${Number(item.actual)}" data-field="actual" data-ci="${ci}" data-ii="${item.ii}"></div></div><div class="item-actions"><button class="delete" data-delete="${ci},${item.ii}">Hapus barang</button></div></article>`});html+=`</div></section>`});host.innerHTML=html||`<div class="empty">Belum ada barang.<br>Tekan + untuk mulai menambahkan inventory.</div>`;updateStats()}
-function openModal(){$("itemName").value="";$("newCategory").value="";$("itemCategory").innerHTML=data.categories.map((c,i)=>`<option value="${i}">${esc(c.name)}</option>`).join("");$("modal").classList.add("show");setTimeout(()=>$("itemName").focus(),50)}
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const escCsv=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){toast("Penyimpanan penuh, hapus data lama")}}
+function persistMeta(){try{localStorage.setItem(META_KEY,JSON.stringify({petugas:$("petugas").value,outlet:$("outlet").value,tanggal:$("tanggal").value,catatan:$("catatan").value}))}catch{}}
+function loadMeta(){try{let m=JSON.parse(localStorage.getItem(META_KEY)||'null');if(!m)return;if(m.petugas)$("petugas").value=m.petugas;if(m.outlet){let opt=[...$("outlet").options].find(o=>o.value===m.outlet);if(opt)$("outlet").value=m.outlet}if(m.tanggal)$("tanggal").value=m.tanggal;if(m.catatan!==undefined)$("catatan").value=m.catatan}catch{}}
+function toast(m){$("toast").textContent=m;$("toast").classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>$("toast").classList.remove("show"),1800)}
+function calcDiff(i){return (Number(i.actual)||0)-((Number(i.awal)||0)+(Number(i.prepare)||0))}
+function updateStats(){let items=data.categories.flatMap(c=>c.items);$("totalItems").textContent=items.length;$("totalCats").textContent=data.categories.length;$("shortage").textContent=items.filter(i=>calcDiff(i)<0).length;$("itemCount").textContent=items.length+" barang"}
+function updateOneItemUI(inputEl,item){let article=inputEl.closest('.item');if(!article)return;let diffEl=article.querySelector('.item-diff');let diff=calcDiff(item);diffEl.textContent='Selisih: '+(diff>0?'+'+diff:diff);diffEl.className='item-diff '+(diff<0?'negative':diff>0?'positive':'');let catSection=inputEl.closest('.category');if(catSection){let catId=catSection.dataset.catid;let cat=data.categories.find(c=>c.id===catId);if(cat){let term=searchTerm.toLowerCase();let visible=cat.items.filter(x=>x.name.toLowerCase().includes(term));let shortage=visible.filter(i=>calcDiff(i)<0).length;let meta=catSection.querySelector('.cat-meta');if(meta)meta.textContent=visible.length+' barang · '+shortage+' selisih kurang'}}}
+function render(){let host=$("inventory");let term=searchTerm.toLowerCase();let html="";data.categories.forEach(cat=>{let visible=cat.items.filter(x=>x.name.toLowerCase().includes(term));if(term&&!visible.length)return;let shortage=visible.filter(i=>calcDiff(i)<0).length;let closed=closedCats.has(cat.id)?' closed':'';html+=`<section class="category${closed}" data-catid="${cat.id}"><button type="button" class="cat-head" data-toggle="${cat.id}"><div><div class="cat-name">${esc(cat.name)}</div><div class="cat-meta">${visible.length} barang · ${shortage} selisih kurang</div></div><span class="chevron">⌄</span></button><div class="items">`;visible.forEach(item=>{let diff=calcDiff(item);let cls=diff<0?'negative':diff>0?'positive':'';let label=diff>0?'+'+diff:diff;html+=`<article class="item" data-itemid="${item.id}"><div class="item-top"><div class="item-name">${esc(item.name)}</div><div class="item-diff ${cls}">Selisih: ${label}</div></div><div class="inputs"><div class="field"><label>AWAL</label><input type="number" min="0" inputmode="decimal" value="${Number(item.awal)||0}" data-field="awal" data-itemid="${item.id}"></div><div class="field"><label>PREPARE</label><input type="number" min="0" inputmode="decimal" value="${Number(item.prepare)||0}" data-field="prepare" data-itemid="${item.id}"></div><div class="field"><label>AKHIR / ACTUAL</label><input type="number" min="0" inputmode="decimal" value="${Number(item.actual)||0}" data-field="actual" data-itemid="${item.id}"></div></div><div class="item-actions"><button type="button" class="delete" data-delete="${item.id}">Hapus barang</button></div></article>`});html+=`</div></section>`});host.innerHTML=html||`<div class="empty">Belum ada barang.<br>Tekan + untuk mulai menambahkan inventory.</div>`;updateStats()}
+function findItem(id){for(let ci=0;ci<data.categories.length;ci++){let ii=data.categories[ci].items.findIndex(x=>x.id===id);if(ii!==-1)return{cat:data.categories[ci],ci,ii,item:data.categories[ci].items[ii]}}return null}
+function openModal(){$("itemName").value="";$("newCategory").value="";$("itemCategory").innerHTML=data.categories.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");$("modal").classList.add("show");setTimeout(()=>$("itemName").focus(),50)}
 function closeModal(){$("modal").classList.remove("show")}
 $("addBtn").addEventListener("click",openModal);$("cancelBtn").addEventListener("click",closeModal);$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});$("previewModal").addEventListener("click",e=>{if(e.target===$("previewModal"))tutupPreview()});
-$("saveBtn").addEventListener("click",()=>{let name=$("itemName").value.trim();let newCat=$("newCategory").value.trim();if(!name)return toast("Nama barang belum diisi");let cat;if(newCat){cat={name:newCat,items:[]};data.categories.push(cat)}else{let idx=Number($("itemCategory").value);if(!data.categories[idx])return toast("Buat kategori terlebih dahulu");cat=data.categories[idx]}cat.items.push({name,prepare:0,awal:0,actual:0});persist();render();closeModal();toast("Barang berhasil ditambahkan")});
-$("inventory").addEventListener("click",e=>{let t=e.target.closest("[data-toggle]");if(t){t.closest(".category").classList.toggle("closed");return}let del=e.target.closest("[data-delete]");if(del){let [ci,ii]=del.dataset.delete.split(",").map(Number);if(confirm("Hapus barang ini?")){data.categories[ci].items.splice(ii,1);persist();render();toast("Barang dihapus")}}});
-$("inventory").addEventListener("change",e=>{let f=e.target.dataset.field;if(!f)return;let ci=Number(e.target.dataset.ci),ii=Number(e.target.dataset.ii);data.categories[ci].items[ii][f]=Math.max(0,Number(e.target.value)||0);persist();render()});
+$("saveBtn").addEventListener("click",()=>{let name=$("itemName").value.trim();let newCatRaw=$("newCategory").value.trim();if(!name)return toast("Nama barang belum diisi");let cat=null;if(newCatRaw){let existing=data.categories.find(c=>c.name.toLowerCase()===newCatRaw.toLowerCase());if(existing){cat=existing}else{cat={id:uid(),name:newCatRaw,items:[]};data.categories.push(cat)}}else{let catId=$("itemCategory").value;cat=data.categories.find(c=>c.id===catId);if(!cat)return toast("Buat kategori terlebih dahulu")}if(cat.items.some(i=>i.name.toLowerCase()===name.toLowerCase()))return toast("Barang sudah ada di kategori ini");cat.items.push({id:uid(),name,prepare:0,awal:0,actual:0});closedCats.delete(cat.id);persist();render();closeModal();toast("Barang berhasil ditambahkan")});
+$("inventory").addEventListener("click",e=>{let t=e.target.closest("[data-toggle]");if(t){let id=t.dataset.toggle;let sec=t.closest(".category");if(closedCats.has(id)){closedCats.delete(id);sec.classList.remove("closed")}else{closedCats.add(id);sec.classList.add("closed")}return}let del=e.target.closest("[data-delete]");if(del){let found=findItem(del.dataset.delete);if(!found)return;if(confirm('Hapus "'+found.item.name+'"?')){found.cat.items.splice(found.ii,1);persist();render();toast("Barang dihapus")}}});
+$("inventory").addEventListener("input",e=>{let f=e.target.dataset.field;if(!f)return;let found=findItem(e.target.dataset.itemid);if(!found)return;let v=e.target.value;if(v===""||v==="-"){found.item[f]=0}else{let n=Number(v);found.item[f]=Number.isFinite(n)?Math.max(0,n):0}persist();updateOneItemUI(e.target,found.item);updateStats()});
+$("inventory").addEventListener("change",e=>{let f=e.target.dataset.field;if(!f)return;let found=findItem(e.target.dataset.itemid);if(!found)return;e.target.value=Number(found.item[f])||0});
 $("search").addEventListener("input",e=>{searchTerm=e.target.value.trim();render()});
+["petugas","outlet","tanggal","catatan"].forEach(id=>{$(id).addEventListener("input",persistMeta);$(id).addEventListener("change",persistMeta)});
 $("today").textContent=new Intl.DateTimeFormat("id-ID",{weekday:"short",day:"2-digit",month:"short",year:"numeric"}).format(new Date());
-$("tanggal").value=new Date().toISOString().slice(0,10);
-window.simpan=()=>{persist();toast("Tersimpan!")};
+if(!$("tanggal").value)$("tanggal").value=todayLocal();
+loadMeta();
+if(!$("tanggal").value)$("tanggal").value=todayLocal();
+window.simpan=()=>{persist();persistMeta();toast("Tersimpan!")};
 window.resetHariIni=()=>{if(confirm("Reset semua jadi 0?")){data.categories.forEach(c=>c.items.forEach(i=>{i.prepare=0;i.awal=0;i.actual=0}));persist();render();toast("Berhasil direset")}};
-window.buildPlain=()=>{let teks=`*STOCK OPNAME TEDJA - ${$("outlet").value}*\nTanggal: ${$("tanggal").value}\nPetugas: ${$("petugas").value}\n------------------------\n`;data.categories.forEach(cat=>{teks+=`\n*${cat.name}*\n`;cat.items.forEach(x=>{let s=x.actual-(x.awal+x.prepare);teks+=`${x.name}: Prepare ${x.prepare} | Awal ${x.awal} | Akhir ${x.actual} | Selisih ${s}\n`})});if($("catatan").value)teks+=`\n------------------------\nCatatan: ${$("catatan").value}`;return teks};
-window.kirimWA=()=>{persist();window.open('https://wa.me/?text='+encodeURIComponent(buildPlain()),'_blank')};
+window.buildPlain=()=>{let teks=`*STOCK OPNAME TEDJA - ${$("outlet").value}*\nTanggal: ${$("tanggal").value}\nPetugas: ${$("petugas").value}\n------------------------\n`;data.categories.forEach(cat=>{teks+=`\n*${cat.name}*\n`;cat.items.forEach(x=>{let s=calcDiff(x);teks+=`${x.name}: Prepare ${x.prepare} | Awal ${x.awal} | Akhir ${x.actual} | Selisih ${s}\n`})});if($("catatan").value)teks+=`\n------------------------\nCatatan: ${$("catatan").value}`;return teks};
+window.kirimWA=()=>{persist();persistMeta();window.open('https://wa.me/?text='+encodeURIComponent(buildPlain()),'_blank')};
 window.previewLaporan=()=>{$("previewText").textContent=buildPlain();$("previewModal").classList.add("show")};
 window.tutupPreview=()=>{$("previewModal").classList.remove("show")};
-window.exportCSV=()=>{let csv='Kategori,Nama,Prepare,Awal,Akhir,Selisih\n';data.categories.forEach(cat=>{cat.items.forEach(x=>{csv+=`${cat.name},"${x.name}",${x.prepare},${x.awal},${x.actual},${x.actual-(x.awal+x.prepare)}\n`})});let blob=new Blob([csv],{type:'text/csv'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='stock-opname-'+$("tanggal").value+'.csv';a.click()};
+window.exportCSV=()=>{let csv='Kategori,Nama,Prepare,Awal,Akhir,Selisih\n';data.categories.forEach(cat=>{cat.items.forEach(x=>{csv+=`${escCsv(cat.name)},${escCsv(x.name)},${x.prepare},${x.awal},${x.actual},${calcDiff(x)}\n`})});let blob=new Blob(["\ufeff"+csv],{type:'text/csv;charset=utf-8'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='stock-opname-'+($("tanggal").value||todayLocal())+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 render();
 })();
 </script>
 </body>
-</html>
+  </html>
