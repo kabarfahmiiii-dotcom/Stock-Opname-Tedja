@@ -114,12 +114,12 @@ h1 span{color:var(--accent)}
 <div id="viewOpname">
 <div class="carry-banner" id="carryBanner"><span>Opening hari ini diambil dari <b id="carryDate"></b> — Closing kemarin.</span><button type="button" onclick="carryFromYesterday(true)">Salin Ulang</button></div>
 <div class="sheet-box">
-<div class="sheet-grid"><div><label>SPREADSHEET URL (APPS SCRIPT)</label><input id="sheetUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></div><div><label>MODE KIRIM</label><select id="sheetMode"><option value="both">Master + Per Tanggal</option><option value="master">Master aja (Pivot)</option><option value="daily">Per Tanggal aja</option></select></div></div>
-<div class="sheet-row"><button class="btn-sheet" type="button" onclick="sendToSheet(false)">Kirim ke Spreadsheet</button><button class="btn-test" type="button" onclick="testSheet()">Tes Koneksi</button></div>
+<div class="sheet-grid"><div><label>📊 SPREADSHEET URL (APPS SCRIPT)</label><input id="sheetUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></div><div><label>MODE KIRIM</label><select id="sheetMode"><option value="both">Master + Per Tanggal</option><option value="master">Master aja (Pivot)</option><option value="daily">Per Tanggal aja</option></select></div></div>
+<div class="sheet-row"><button class="btn-sheet" type="button" onclick="sendToSheet(false)">📊 Kirim ke Spreadsheet</button><button class="btn-test" type="button" onclick="testSheet()">Tes Koneksi</button></div>
 <div class="sheet-status" id="sheetStatus">Belum terhubung — paste Web App URL dari Apps Script.</div>
 </div>
 <div class="info">
-<div><label>BARISTA</label><input id="barista" value="" autocomplete="off"></div>
+<div><label>BARISTA</label><input id="barista" value="" placeholder="Nama barista yang opname" autocomplete="off"></div>
 <div><label>TANGGAL</label><input type="date" id="tanggal"></div>
 <div><label>OUTLET</label><select id="outlet"><option>Tedja Coffee Margahayu</option><option>Tedja Summarecon</option><option>Tedja Antapani</option><option>Tedja Saparua</option><option>Tedja Kiara Artha</option></select></div>
 <div><label>CATATAN</label><input id="catatan" placeholder="cth: Regal pecah..." autocomplete="off"></div>
@@ -132,12 +132,12 @@ h1 span{color:var(--accent)}
 <div class="toolbar"><div class="search"><input id="search" placeholder="Cari nama barang..." autocomplete="off" enterkeyhint="search"></div></div>
 <div class="section-head"><h2>Inventory List</h2><span id="itemCount">0 barang</span></div>
 <div id="inventory"></div>
-<div class="row2"><button type="button" onclick="carryFromYesterday(true)">↩ Opening dari Kemarin</button><button type="button" onclick="sendToSheet(false)">Kirim ke Spreadsheet</button><button type="button" onclick="exportCSV()">⬇ Download CSV</button><button type="button" onclick="resetHariIni()">↺ Reset Hari Ini</button><button type="button" onclick="exportBackup()">💾 Backup</button><button type="button" onclick="document.getElementById('importFile').click()">📂 Restore</button><input type="file" id="importFile" accept=".json" hidden></div>
+<div class="row2"><button type="button" onclick="carryFromYesterday(true)">↩ Opening dari Kemarin</button><button type="button" onclick="sendToSheet(false)">📊 Kirim ke Spreadsheet</button><button type="button" onclick="exportCSV()">⬇ Download CSV</button><button type="button" onclick="resetHariIni()">↺ Reset Hari Ini</button><button type="button" onclick="exportBackup()">💾 Backup</button><button type="button" onclick="document.getElementById('importFile').click()">📂 Restore</button><input type="file" id="importFile" accept=".json" hidden></div>
 <div class="history"><h4>📅 Riwayat Tanggal</h4><div class="history-list" id="historyList"></div></div>
 </div>
 <div class="footer">OPENING HARI INI = CLOSING KEMARIN</div>
 </main>
-<div class="bottombar"><div class="bottom-inner"><button class="btn-accent" type="button" onclick="simpan()">💾 SIMPAN</button><button class="btn-submit" type="button" onclick="sendToSheet(false)">SUBMIT</button></div></div>
+<div class="bottombar"><div class="bottom-inner"><button class="btn-accent" type="button" onclick="simpan()">💾 SIMPAN</button><button class="btn-submit" type="button" onclick="sendToSheet(false)">📊 SUBMIT KE SPREADSHEET</button></div></div>
 <div class="toast" id="toast"></div>
 <script>
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.protocol==='http:')){
@@ -222,7 +222,18 @@ function normalizeData(d){
   });
   return d;
 }
-let store={byDate:{},meta:{petugas:'Fahmi Firdaus',outlet:'Tedja Coffee Margahayu',tanggal:todayLocal(),catatan:''}};
+// FIX: migrasi petugas lama -> barista
+function normalizeMeta(m){
+  const base={barista:'',outlet:'Tedja Coffee Margahayu',tanggal:todayLocal(),catatan:''};
+  if(!m||typeof m!=='object') return base;
+  return {
+    barista: m.barista ?? m.petugas ?? '',
+    outlet: m.outlet || base.outlet,
+    tanggal: m.tanggal || base.tanggal,
+    catatan: m.catatan || ''
+  };
+}
+let store={byDate:{},meta:normalizeMeta(null)};
 try{
   const rawV5=localStorage.getItem(KEY);
   if(rawV5){const p=JSON.parse(rawV5);if(p&&typeof p==='object'&&p.byDate) store=p;}
@@ -237,12 +248,12 @@ try{
       migrated=isValidData(oldV3)?normalizeData(oldV3):isValidData(oldV2)?normalizeData(oldV2):null;
       if(migrated) store.byDate[todayLocal()]=migrated;
     }
-    if(oldMeta) store.meta={petugas:oldMeta.petugas||store.meta.petugas,outlet:oldMeta.outlet||store.meta.outlet,tanggal:oldMeta.tanggal||todayLocal(),catatan:oldMeta.catatan||''};
+    if(oldMeta) store.meta=normalizeMeta(oldMeta);
     Object.values(store.byDate||{}).forEach(d=>{ if(isValidData(d)) normalizeData(d); });
   }
-}catch{ store={byDate:{},meta:{petugas:'Fahmi Firdaus',outlet:'Tedja Coffee Margahayu',tanggal:todayLocal(),catatan:''}} }
+}catch{ store={byDate:{},meta:normalizeMeta(null)} }
 if(!store.byDate) store.byDate={};
-if(!store.meta) store.meta={petugas:'Fahmi Firdaus',outlet:'Tedja Coffee Margahayu',tanggal:todayLocal(),catatan:''};
+store.meta=normalizeMeta(store.meta);
 Object.values(store.byDate).forEach(d=>{ if(isValidData(d)) normalizeData(d); });
 let currentDate=store.meta.tanggal||todayLocal();
 function getPrevDate(target){const dates=Object.keys(store.byDate).filter(d=>d<target).sort();return dates.length?dates[dates.length-1]:null}
@@ -274,13 +285,13 @@ function persist(immediate){
   if(immediate) doSave(); else saveTimer=setTimeout(doSave,300);
 }
 function persistMeta(){
-  if(!store.meta) store.meta={petugas:'Fahmi Firdaus',outlet:'Tedja Coffee Margahayu',tanggal:todayLocal(),catatan:''};
-  store.meta={petugas:$("petugas").value,outlet:$("outlet").value,tanggal:$("tanggal").value||todayLocal(),catatan:$("catatan").value};
+  store.meta=normalizeMeta(store.meta);
+  store.meta={barista:$("barista").value,outlet:$("outlet").value,tanggal:$("tanggal").value||todayLocal(),catatan:$("catatan").value};
   persist(true);
 }
 function loadMeta(){
-  if(!store.meta) store.meta={petugas:'Fahmi Firdaus',outlet:'Tedja Coffee Margahayu',tanggal:todayLocal(),catatan:''};
-  $("petugas").value=store.meta.petugas||'Fahmi Firdaus';
+  store.meta=normalizeMeta(store.meta);
+  $("barista").value=store.meta.barista||'';
   const opt=[...$("outlet").options].find(o=>o.value===store.meta.outlet);
   if(opt) $("outlet").value=store.meta.outlet;
   $("tanggal").value=store.meta.tanggal||todayLocal();
@@ -360,7 +371,7 @@ $("inventory").addEventListener("focusout",e=>{
 $("inventory").addEventListener("focusin",e=>{ if(e.target.dataset.field && e.target.value==='0') e.target.value=''; });
 $("search").addEventListener("input",e=>{ searchTerm=e.target.value.trim(); render(); });
 $("historyList").addEventListener("click",e=>{ const b=e.target.closest("[data-hist]"); if(!b) return; $("tanggal").value=b.dataset.hist; switchDate(); });
-["petugas","outlet","catatan"].forEach(id=>{ $(id).addEventListener("input",persistMeta); $(id).addEventListener("change",persistMeta); });
+["barista","outlet","catatan"].forEach(id=>{ $(id).addEventListener("input",persistMeta); $(id).addEventListener("change",persistMeta); });
 function switchDate(){
   const v=$("tanggal").value||todayLocal();
   $("tanggal").value=v;
@@ -370,7 +381,7 @@ $("tanggal").addEventListener("change",switchDate);
 $("today").textContent=new Intl.DateTimeFormat("id-ID",{weekday:"short",day:"2-digit",month:"short",year:"numeric"}).format(new Date());
 try{ applyTheme(localStorage.getItem(THEME_KEY)||'light'); }catch{ applyTheme('light'); }
 loadMeta(); if(!$("tanggal").value){ $("tanggal").value=todayLocal(); currentDate=todayLocal(); data=getData(); }
-function buildSheetPayload(){ const items=[]; data.categories.forEach(cat=>{ cat.items.forEach(x=>{ items.push({kategori:cat.name,nama:x.name,unit:x.unit,berat1x:getWeight(x,cat.name),oNW:num(x.oNW),oW:num(x.oW),oTotal:totalOpening(x),oBerat:totalOpening(x),prepare:num(x.prepare),spoil:num(x.spoil),cNW:num(x.cNW),cW:num(x.cW),cTotal:totalClosing(x),cBerat:totalClosing(x),terjual:terjual(x),usage:terjual(x)}); }); }); return {tanggal:$("tanggal").value||currentDate, outlet:$("outlet").value, petugas:$("petugas").value, catatan:$("catatan").value, mode:$("sheetMode").value||'both', items}; }
+function buildSheetPayload(){ const items=[]; data.categories.forEach(cat=>{ cat.items.forEach(x=>{ items.push({kategori:cat.name,nama:x.name,unit:x.unit,berat1x:getWeight(x,cat.name),oNW:num(x.oNW),oW:num(x.oW),oTotal:totalOpening(x),oBerat:totalOpening(x),prepare:num(x.prepare),spoil:num(x.spoil),cNW:num(x.cNW),cW:num(x.cW),cTotal:totalClosing(x),cBerat:totalClosing(x),terjual:terjual(x),usage:terjual(x)}); }); }); return {tanggal:$("tanggal").value||currentDate, outlet:$("outlet").value, petugas:$("barista").value, barista:$("barista").value, catatan:$("catatan").value, mode:$("sheetMode").value||'both', items}; }
 async function postToSheet(payload){
   const url=($("sheetUrl").value||'').trim();
   if(!url) throw new Error("Spreadsheet URL belum diisi");
@@ -399,12 +410,12 @@ window.carryFromYesterday=()=>{
 };
 window.simpan=()=>{ persist(true); persistMeta(); toast("Tersimpan!"); };
 window.resetHariIni=()=>{ if(confirm("Reset data tanggal "+currentDate+" jadi 0? Opening tidak ikut ke-reset, cuma Prepare/Spoil/Closing.")){ data.categories.forEach(c=>c.items.forEach(i=>{ i.prepare=0; i.spoil=0; i.cNW=0; i.cW=0; })); persist(true); render(); toast("Berhasil direset (Opening aman)"); } };
-window.exportCSV=()=>{ let csv='Tanggal,Outlet,Petugas,Kategori,Nama,Unit,Berat_1_Barang_Utuh,Opening_Barang_Utuh,Opening_Barang_Terpakai,Opening_Total_Berat,Prepare,Spoil,Closing_Barang_Utuh,Closing_Barang_Terpakai,Closing_Total_Berat,USAGE,Catatan\r\n'; const d=$("tanggal").value||currentDate; data.categories.forEach(cat=>{ cat.items.forEach(x=>{ csv+=`${escCsv(d)},${escCsv($("outlet").value)},${escCsv($("petugas").value)},${escCsv(cat.name)},${escCsv(x.name)},${escCsv(x.unit)},${getWeight(x,cat.name)},${x.oNW},${x.oW},${totalOpening(x)},${x.prepare},${x.spoil},${x.cNW},${x.cW},${totalClosing(x)},${terjual(x)},${escCsv($("catatan").value)}\r\n`; }); }); const blob=new Blob(["\ufeff"+csv],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='stock-opname-'+d+'.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); };
+window.exportCSV=()=>{ let csv='Tanggal,Outlet,Barista,Kategori,Nama,Unit,Berat_1_Barang_Utuh,Opening_Barang_Utuh,Opening_Barang_Terpakai,Opening_Total_Berat,Prepare,Spoil,Closing_Barang_Utuh,Closing_Barang_Terpakai,Closing_Total_Berat,USAGE,Catatan\r\n'; const d=$("tanggal").value||currentDate; data.categories.forEach(cat=>{ cat.items.forEach(x=>{ csv+=`${escCsv(d)},${escCsv($("outlet").value)},${escCsv($("barista").value)},${escCsv(cat.name)},${escCsv(x.name)},${escCsv(x.unit)},${getWeight(x,cat.name)},${x.oNW},${x.oW},${totalOpening(x)},${x.prepare},${x.spoil},${x.cNW},${x.cW},${totalClosing(x)},${terjual(x)},${escCsv($("catatan").value)}\r\n`; }); }); const blob=new Blob(["\ufeff"+csv],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='stock-opname-'+d+'.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); };
 window.exportBackup=()=>{ const blob=new Blob([JSON.stringify(store,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='tedja-backup-'+todayLocal()+'.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); toast("Backup di-download"); };
 $("importFile").addEventListener("change",e=>{
   const f=e.target.files[0]; if(!f) return;
   const r=new FileReader();
-  r.onload=()=>{ try{ const p=JSON.parse(r.result); if(!p||!p.byDate) throw new Error('format salah'); store=p; if(!store.meta) store.meta={petugas:'Fahmi Firdaus',outlet:'Tedja Coffee Margahayu',tanggal:todayLocal(),catatan:''}; Object.values(store.byDate).forEach(d=>{ if(isValidData(d)) normalizeData(d); }); persist(true); loadMeta(); render(); toast("Restore berhasil"); }catch{ toast("File backup tidak valid"); } };
+  r.onload=()=>{ try{ const p=JSON.parse(r.result); if(!p||!p.byDate) throw new Error('format salah'); store=p; store.meta=normalizeMeta(store.meta); Object.values(store.byDate).forEach(d=>{ if(isValidData(d)) normalizeData(d); }); persist(true); loadMeta(); render(); toast("Restore berhasil"); }catch{ toast("File backup tidak valid"); } };
   r.readAsText(f); e.target.value='';
 });
 window.addEventListener("pagehide",()=>{ persist(true); });
@@ -413,4 +424,4 @@ updateCarryBanner(); render();
 })();
 </script>
 </body>
-</html>
+  </html>
