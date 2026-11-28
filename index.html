@@ -88,7 +88,6 @@ h1 span{color:var(--accent)}
 .bottom-inner button{flex:1;border:0;border-radius:12px;padding:14px;font-weight:700;font-size:14px}
 .btn-accent{background:var(--accent);color:#fff}
 [data-theme="dark"] .btn-accent{background:#D5B875;color:#171918}
-.btn-wa{background:var(--green);color:#fff}
 .row2{display:flex;gap:9px;margin-top:10px;flex-wrap:wrap}
 .row2 button{flex:1;min-width:110px;background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:11px;font-size:12px;font-weight:500}
 .history{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
@@ -120,7 +119,7 @@ h1 span{color:var(--accent)}
 <div class="sheet-status" id="sheetStatus">Belum terhubung — paste Web App URL dari Apps Script.</div>
 </div>
 <div class="info">
-<div><label>BARISTA</label><input id="barista" value="Nama" autocomplete="off"></div>
+<div><label>BARISTA</label><input id="petugas" value="Nama" autocomplete="off"></div>
 <div><label>TANGGAL</label><input type="date" id="tanggal"></div>
 <div><label>OUTLET</label><select id="outlet"><option>Tedja Coffee Margahayu</option><option>Tedja Summarecon</option><option>Tedja Antapani</option><option>Tedja Saparua</option><option>Tedja Kiara Artha</option></select></div>
 <div><label>CATATAN</label><input id="catatan" placeholder="cth: Regal pecah..." autocomplete="off"></div>
@@ -133,13 +132,12 @@ h1 span{color:var(--accent)}
 <div class="toolbar"><div class="search"><input id="search" placeholder="Cari nama barang..." autocomplete="off" enterkeyhint="search"></div><button class="add-btn" id="addBtn" aria-label="Tambah barang">+</button></div>
 <div class="section-head"><h2>Inventory List</h2><span id="itemCount">0 barang</span></div>
 <div id="inventory"></div>
-<div class="row2"><button type="button" onclick="carryFromYesterday()">↩ Opening dari Kemarin</button><button type="button" onclick="previewWA()">👁 Preview WA</button><button type="button" onclick="exportCSV()">⬇ Download CSV</button><button type="button" onclick="resetHariIni()">↺ Reset Hari Ini</button><button type="button" onclick="exportBackup()">💾 Backup</button><button type="button" onclick="document.getElementById('importFile').click()">📂 Restore</button><input type="file" id="importFile" accept=".json" hidden></div>
+<div class="row2"><button type="button" onclick="carryFromYesterday()">↩ Opening dari Kemarin</button><button type="button" onclick="exportCSV()">⬇ Download CSV</button><button type="button" onclick="resetHariIni()">↺ Reset Hari Ini</button><button type="button" onclick="exportBackup()">💾 Backup</button><button type="button" onclick="document.getElementById('importFile').click()">📂 Restore</button><input type="file" id="importFile" accept=".json" hidden></div>
 <div class="history"><h4>📅 Riwayat Tanggal</h4><div class="history-list" id="historyList"></div></div>
 <div class="footer">OPENING HARI INI = CLOSING KEMARIN · USAGE = OPENING + PREPARE - SPOIL - CLOSING</div>
 </main>
-<div class="bottombar"><div class="bottom-inner"><button class="btn-accent" type="button" onclick="simpan()">📥 SUBMIT</button></div></div>
+<div class="bottombar"><div class="bottom-inner"><button class="btn-accent" type="button" onclick="simpan()">SIMPAN</button></div></div>
 <div class="modal" id="modal"><div class="modal-box"><h3>Tambah Barang</h3><label>Nama Barang</label><input id="itemName" placeholder="Contoh: Es Kopi Susu" autocomplete="off"><label>Kategori</label><select id="itemCategory"></select><label>Atau buat kategori baru</label><input id="newCategory" placeholder="Opsional" autocomplete="off"><label>Unit</label><select id="itemUnit"><option>ML</option><option>GR</option><option>PCS</option><option>LTR</option></select><label>Berat 1 Barang Utuh (opsional, 0 = tanpa berat)</label><input id="itemBerat" type="text" inputmode="decimal" placeholder="Contoh: 5000" autocomplete="off"><div class="modal-actions"><button class="cancel" id="cancelBtn" type="button">Batal</button><button class="save" id="saveBtn" type="button">Simpan Barang</button></div></div></div>
-<div class="modal" id="waModal"><div class="modal-box"><h3>Preview WA</h3><textarea id="waText" style="width:100%;height:280px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-family:inherit;font-size:12px;white-space:pre-wrap"></textarea><div id="waCount" style="font-size:11px;color:var(--muted);margin-top:8px"></div><div class="modal-actions"><button class="cancel" id="waCloseBtn" type="button">Tutup</button><button class="save" style="background:var(--green);color:#fff" id="waSendBtn" type="button">Kirim via WA</button></div></div></div>
 <div class="toast" id="toast"></div>
 <script>
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.protocol==='http:')){
@@ -158,6 +156,8 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const escCsv=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
 function toast(m){const el=$("toast");if(!el)return;el.textContent=m;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2200)}
 function persist(immediate){clearTimeout(saveTimer);const doSave=()=>{try{localStorage.setItem(KEY,JSON.stringify(store));localStorage.setItem('tedja_closed_v1',JSON.stringify([...closedCats]))}catch(e){toast("Penyimpanan penuh")}};if(immediate)doSave();else saveTimer=setTimeout(doSave,300)}
+function safeVal(id,fallback){const el=$(id);return el?el.value:fallback}
+function setSafeVal(id,val){const el=$(id);if(el)el.value=val}
 const RAW=[
 ["PREPARE ON STOCK","Es Kopi Susu","ML"],["PREPARE ON STOCK","Creamer","GR"],["PREPARE ON STOCK","Gula Aren","ML"],["PREPARE ON STOCK","Simple Syrup","ML"],["PREPARE ON STOCK","Cream Cheese","GR"],["PREPARE ON STOCK","Milk Base","GR"],["PREPARE ON STOCK","Black Tea","ML"],["PREPARE ON STOCK","Lemon Tea","ML"],["PREPARE ON STOCK","Lychee Tea","ML"],["PREPARE ON STOCK","Espresso","ML"],["PREPARE ON STOCK","Lemon Fresh","ML"],
 ["BEANS","Espresso Beans","GR"],["BEANS","Gayo","GR"],["BEANS","Malabar","GR"],["BEANS","Talegong","GR"],["BEANS","Ciwidey","GR"],["BEANS","Mekarwangi","GR"],["BEANS","Halu","GR"],["BEANS","Kamojang","GR"],
@@ -173,7 +173,6 @@ const RAW=[
 ["PACKAGING","Keresek TA Uk 1 Cup","PCS"],["PACKAGING","Keresek TA Uk 15","PCS"],["PACKAGING","Keresek TA Uk 24","PCS"],["PACKAGING","Sedotan Ice","PCS"],["PACKAGING","Sedotan Hot","PCS"],["PACKAGING","Cup Holder Uk 2 Cup","PCS"],["PACKAGING","Cup Holder Uk 4 Cup","PCS"],["PACKAGING","Sumpit","PCS"],["PACKAGING","Sendok TA","PCS"],["PACKAGING","Thermal Roll","PCS"],["PACKAGING","Kabel Ties","PCS"],
 ["UTENSIL","Trash Bag Besar","PCS"],["UTENSIL","Trash Bag Kecil","PCS"],["UTENSIL","Trash Bag Knock Box","PCS"],["UTENSIL","Tissue See-U","PCS"],["UTENSIL","Hand Towels Tissue","PCS"],["UTENSIL","Freshener","PCS"],["UTENSIL","Fly Trap","PCS"],["UTENSIL","Hand Soap","ML"],["UTENSIL","Dish Soap","ML"],["UTENSIL","Glass Cleaner","ML"],["UTENSIL","Detergent","ML"],["UTENSIL","Floor Cleaner","ML"],["UTENSIL","Puro Cleaner","ML"]
 ];
-// WEIGHTS dipetakan ke nama RAW di atas (dari list berat kamu)
 const WEIGHTS={
 "PREPARE ON STOCK|Es Kopi Susu":5000,"PREPARE ON STOCK|Creamer":2000,"PREPARE ON STOCK|Gula Aren":2000,"PREPARE ON STOCK|Simple Syrup":751,"PREPARE ON STOCK|Cream Cheese":1,"PREPARE ON STOCK|Milk Base":1,"PREPARE ON STOCK|Black Tea":1,"PREPARE ON STOCK|Lemon Tea":1,"PREPARE ON STOCK|Lychee Tea":1,"PREPARE ON STOCK|Espresso":1,"PREPARE ON STOCK|Lemon Fresh":1,
 "BEANS|Espresso Beans":1000,"BEANS|Gayo":200,"BEANS|Malabar":200,"BEANS|Talegong":200,"BEANS|Ciwidey":200,"BEANS|Mekarwangi":200,"BEANS|Halu":200,"BEANS|Kamojang":200,
@@ -237,14 +236,14 @@ function totalClosing(i){return weightTotal(i,i.cNW,i.cW,i._cat)}
 function usage(i){return totalOpening(i)+num(i.prepare)-num(i.spoil)-totalClosing(i)}
 function terjual(i){return usage(i)}
 function weightTagHTML(item,catName){const w=getWeight(item,catName);if(!w)return `<div class="weight-tag" data-weight>⚖️ Berat 1 Barang Utuh belum diisi.</div>`;return `<div class="weight-tag" data-weight>⚖️ 1 Barang Utuh = <b>${w} ${esc(item.unit)}</b> &nbsp;·&nbsp; Total Berat Opening: <b>${totalOpening(item)} ${esc(item.unit)}</b> &nbsp;·&nbsp; Closing: <b>${totalClosing(item)} ${esc(item.unit)}</b></div>`}
-function persistMeta(){store.meta={petugas:$("petugas").value,outlet:$("outlet").value,tanggal:isValidDateStr($("tanggal").value)?$("tanggal").value:todayLocal(),catatan:$("catatan").value};persist(true)}
-function loadMeta(){store.meta=normalizeMeta(store.meta);$("petugas").value=store.meta.petugas||'Fahmi Firdaus';const el=$("outlet");let opt=[...el.options].find(o=>o.value===store.meta.outlet);if(!opt&&store.meta.outlet){opt=document.createElement('option');opt.value=store.meta.outlet;opt.textContent=store.meta.outlet;el.appendChild(opt)}if(opt)el.value=store.meta.outlet;$("tanggal").value=store.meta.tanggal||todayLocal();$("catatan").value=store.meta.catatan||'';currentDate=$("tanggal").value||todayLocal();data=getData();updateCarryBanner();loadSheetSettings()}
-function loadSheetSettings(){try{$("sheetUrl").value=localStorage.getItem(SHEET_KEY)||'';$("sheetMode").value=localStorage.getItem(SHEET_MODE_KEY)||'both';updateSheetStatus()}catch{}}
-function updateSheetStatus(ok,msg){const el=$("sheetStatus");if(ok===true){el.className='sheet-status ok';el.textContent='✅ '+msg}else if(ok===false){el.className='sheet-status err';el.textContent='❌ '+msg}else{el.className='sheet-status';el.textContent=$("sheetUrl").value?'Siap kirim — mode: '+$("sheetMode").value+'.':'Belum terhubung — paste Web App URL dari Apps Script.'}}
-function updateCarryBanner(){const b=$("carryBanner");if(store._lastCarry){$("carryDate").textContent=store._lastCarry.prevDate;b.classList.add("show")}else{const prev=getPrevDate(currentDate);if(prev){$("carryDate").textContent=prev;b.classList.add("show")}else b.classList.remove("show")}}
-function applyTheme(t){document.documentElement.setAttribute('data-theme',t);$("themeBtn").textContent=t==='dark'?'☀️ Terakota':'🌙 Dark';try{localStorage.setItem(THEME_KEY,t)}catch{}const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='dark'?'#111412':'#FFF8F2')}
-function updateStats(){const items=data.categories.flatMap(c=>c.items);$("totalItems").textContent=items.length;$("totalCats").textContent=data.categories.length;$("totalSpoil").textContent=items.reduce((a,i)=>a+num(i.spoil),0);$("itemCount").textContent=items.length+" barang";renderHistory()}
-function renderHistory(){const ds=Object.keys(store.byDate).sort().reverse().slice(0,14);$("historyList").innerHTML=ds.length?ds.map(d=>`<button type="button" data-hist="${d}" style="${d===currentDate?'border-color:var(--accent);font-weight:700':''}">${d}${d===todayLocal()?' · Hari ini':''}</button>`).join(''):'<span style="font-size:11px;color:var(--muted)">Belum ada riwayat</span>'}
+function persistMeta(){store.meta={petugas:safeVal("petugas","Fahmi Firdaus"),outlet:safeVal("outlet","Tedja Coffee Margahayu"),tanggal:isValidDateStr(safeVal("tanggal",""))?safeVal("tanggal",""):todayLocal(),catatan:safeVal("catatan","")};persist(true)}
+function loadMeta(){store.meta=normalizeMeta(store.meta);setSafeVal("petugas",store.meta.petugas||'Fahmi Firdaus');const el=$("outlet");if(el){let opt=[...el.options].find(o=>o.value===store.meta.outlet);if(!opt&&store.meta.outlet){opt=document.createElement('option');opt.value=store.meta.outlet;opt.textContent=store.meta.outlet;el.appendChild(opt)}if(opt)el.value=store.meta.outlet}setSafeVal("tanggal",store.meta.tanggal||todayLocal());setSafeVal("catatan",store.meta.catatan||'');currentDate=safeVal("tanggal",todayLocal())||todayLocal();data=getData();updateCarryBanner();loadSheetSettings()}
+function loadSheetSettings(){try{setSafeVal("sheetUrl",localStorage.getItem(SHEET_KEY)||'');const sm=$("sheetMode");if(sm)sm.value=localStorage.getItem(SHEET_MODE_KEY)||'both';updateSheetStatus()}catch{}}
+function updateSheetStatus(ok,msg){const el=$("sheetStatus");if(!el)return;if(ok===true){el.className='sheet-status ok';el.textContent='✅ '+msg}else if(ok===false){el.className='sheet-status err';el.textContent='❌ '+msg}else{el.className='sheet-status';el.textContent=safeVal("sheetUrl","")?'Siap kirim — mode: '+safeVal("sheetMode","both")+'.':'Belum terhubung — paste Web App URL dari Apps Script.'}}
+function updateCarryBanner(){const b=$("carryBanner");if(!b)return;if(store._lastCarry){$("carryDate").textContent=store._lastCarry.prevDate;b.classList.add("show")}else{const prev=getPrevDate(currentDate);if(prev){$("carryDate").textContent=prev;b.classList.add("show")}else b.classList.remove("show")}}
+function applyTheme(t){document.documentElement.setAttribute('data-theme',t);const tb=$("themeBtn");if(tb)tb.textContent=t==='dark'?'☀️ Terakota':'🌙 Dark';try{localStorage.setItem(THEME_KEY,t)}catch{}const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='dark'?'#111412':'#FFF8F2')}
+function updateStats(){const items=data.categories.flatMap(c=>c.items);const a=$("totalItems");if(a)a.textContent=items.length;const b=$("totalCats");if(b)b.textContent=data.categories.length;const c=$("totalSpoil");if(c)c.textContent=items.reduce((acc,i)=>acc+num(i.spoil),0);const d=$("itemCount");if(d)d.textContent=items.length+" barang";renderHistory()}
+function renderHistory(){const h=$("historyList");if(!h)return;const ds=Object.keys(store.byDate).sort().reverse().slice(0,14);h.innerHTML=ds.length?ds.map(d=>`<button type="button" data-hist="${d}" style="${d===currentDate?'border-color:var(--accent);font-weight:700':''}">${d}${d===todayLocal()?' · Hari ini':''}</button>`).join(''):'<span style="font-size:11px;color:var(--muted)">Belum ada riwayat</span>'}
 function findItem(id){for(let ci=0;ci<data.categories.length;ci++){const ii=data.categories[ci].items.findIndex(x=>x.id===id);if(ii!==-1)return{cat:data.categories[ci],ci,ii,item:data.categories[ci].items[ii]}}return null}
 function updateOneItemUI(inputEl,item){
   const a=inputEl.closest('.item');if(!a)return;
@@ -257,7 +256,7 @@ function updateOneItemUI(inputEl,item){
   const sec=inputEl.closest('.category');if(sec){const cat=data.categories.find(c=>c.id===sec.dataset.catid);if(cat){const term=searchTerm.toLowerCase();const vis=cat.items.filter(x=>x.name.toLowerCase().includes(term));const sp=vis.reduce((acc,i)=>acc+num(i.spoil),0);const meta=sec.querySelector('.cat-meta');if(meta)meta.textContent=vis.length+' barang · Spoil '+sp}}
 }
 function render(){
-  const host=$("inventory");const term=searchTerm.toLowerCase();let html="";
+  const host=$("inventory");if(!host)return;const term=searchTerm.toLowerCase();let html="";
   data.categories.forEach(cat=>{
     const vis=cat.items.filter(x=>x.name.toLowerCase().includes(term));if(term&&!vis.length)return;
     const sp=vis.reduce((a,i)=>a+num(i.spoil),0);const closed=closedCats.has(cat.id)?' closed':'';
@@ -270,80 +269,68 @@ function render(){
   });
   host.innerHTML=html||`<div class="empty">Belum ada barang.<br>Tekan + untuk mulai menambahkan inventory.</div>`;updateStats()
 }
-function openModal(){$("itemName").value="";$("newCategory").value="";$("itemBerat").value="";$("itemCategory").innerHTML=data.categories.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");$("modal").classList.add("show");setTimeout(()=>$("itemName").focus(),50)}
-function closeModal(){$("modal").classList.remove("show")}
-$("themeBtn").addEventListener("click",()=>{const cur=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';applyTheme(cur==='dark'?'light':'dark')});
-$("addBtn").addEventListener("click",openModal);$("cancelBtn").addEventListener("click",closeModal);$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});
-$("sheetUrl").addEventListener("input",e=>{try{localStorage.setItem(SHEET_KEY,e.target.value.trim())}catch{}updateSheetStatus()});
-$("sheetMode").addEventListener("change",e=>{try{localStorage.setItem(SHEET_MODE_KEY,e.target.value)}catch{}updateSheetStatus()});
-$("saveBtn").addEventListener("click",()=>{
-  const name=$("itemName").value.trim();const newCatRaw=$("newCategory").value.trim();if(!name)return toast("Nama barang belum diisi");
+function openModal(){setSafeVal("itemName","");setSafeVal("newCategory","");setSafeVal("itemBerat","");const sel=$("itemCategory");if(sel)sel.innerHTML=data.categories.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");const m=$("modal");if(m)m.classList.add("show");setTimeout(()=>{const f=$("itemName");if(f)f.focus()},50)}
+function closeModal(){const m=$("modal");if(m)m.classList.remove("show")}
+const themeBtn=$("themeBtn");if(themeBtn)themeBtn.addEventListener("click",()=>{const cur=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';applyTheme(cur==='dark'?'light':'dark')});
+const addBtn=$("addBtn");if(addBtn)addBtn.addEventListener("click",openModal);
+const cancelBtn=$("cancelBtn");if(cancelBtn)cancelBtn.addEventListener("click",closeModal);
+const modalEl=$("modal");if(modalEl)modalEl.addEventListener("click",e=>{if(e.target===modalEl)closeModal()});
+const sheetUrlEl=$("sheetUrl");if(sheetUrlEl)sheetUrlEl.addEventListener("input",e=>{try{localStorage.setItem(SHEET_KEY,e.target.value.trim())}catch{}updateSheetStatus()});
+const sheetModeEl=$("sheetMode");if(sheetModeEl)sheetModeEl.addEventListener("change",e=>{try{localStorage.setItem(SHEET_MODE_KEY,e.target.value)}catch{}updateSheetStatus()});
+const saveBtn=$("saveBtn");if(saveBtn)saveBtn.addEventListener("click",()=>{
+  const name=safeVal("itemName","").trim();const newCatRaw=safeVal("newCategory","").trim();if(!name)return toast("Nama barang belum diisi");
   let cat=null,catName='';
   if(newCatRaw){const ex=data.categories.find(c=>c.name.toLowerCase()===newCatRaw.toLowerCase());if(ex){cat=ex;catName=ex.name}else{cat={id:uid(),name:newCatRaw,items:[]};data.categories.push(cat);catName=newCatRaw}}
-  else{cat=data.categories.find(c=>c.id===$("itemCategory").value);if(!cat)return toast("Buat kategori terlebih dahulu");catName=cat.name}
+  else{cat=data.categories.find(c=>c.id===safeVal("itemCategory",""));if(!cat)return toast("Buat kategori terlebih dahulu");catName=cat.name}
   if(cat.items.some(i=>i.name.toLowerCase()===name.toLowerCase()))return toast("Barang sudah ada di kategori ini");
-  const ni=blankItem(name,$("itemUnit").value,catName);
-  const beratInput=parseInput($("itemBerat").value);if(beratInput!=='INVALID'&&beratInput!=null)ni.berat=beratInput;
+  const ni=blankItem(name,safeVal("itemUnit","ML"),catName);
+  const beratInput=parseInput(safeVal("itemBerat",""));if(beratInput!=='INVALID'&&beratInput!=null)ni.berat=beratInput;
   const prev=getPrevDate(currentDate);if(prev){const p=findPrevItem(store.byDate[prev],cat.name,name);if(p){ni.oNW=parseNum(p.cNW);ni.oW=parseNum(p.cW)}}
   cat.items.push(ni);closedCats.delete(cat.id);persist(true);render();closeModal();toast("Barang berhasil ditambahkan")
 });
-$("inventory").addEventListener("click",e=>{const t=e.target.closest("[data-toggle]");if(t){const id=t.dataset.toggle;const sec=t.closest(".category");if(closedCats.has(id)){closedCats.delete(id);sec.classList.remove("closed")}else{closedCats.add(id);sec.classList.add("closed")}persist(true);return}});
-$("inventory").addEventListener("input",e=>{
+const inv=$("inventory");
+if(inv){
+inv.addEventListener("click",e=>{const t=e.target.closest("[data-toggle]");if(t){const id=t.dataset.toggle;const sec=t.closest(".category");if(closedCats.has(id)){closedCats.delete(id);if(sec)sec.classList.remove("closed")}else{closedCats.add(id);if(sec)sec.classList.add("closed")}persist(true);return}});
+inv.addEventListener("input",e=>{
   const f=e.target.dataset.field;if(!f)return;const found=findItem(e.target.dataset.itemid);if(!found)return;
   const parsed=parseInput(e.target.value);if(parsed==='INVALID'){e.target.classList.add('invalid');return}
   e.target.classList.remove('invalid');if(parsed!==null)found.item[f]=parsed;
   persist();updateOneItemUI(e.target,found.item);updateStats()
 });
-$("inventory").addEventListener("focusout",e=>{const f=e.target.dataset.field;if(!f)return;const found=findItem(e.target.dataset.itemid);if(!found)return;e.target.classList.remove('invalid');e.target.value=num(found.item[f])===0?'':num(found.item[f]);persist(true);updateOneItemUI(e.target,found.item)});
-$("inventory").addEventListener("focusin",e=>{if(e.target.dataset.field&&e.target.value==='0')e.target.value=''});
-$("search").addEventListener("input",e=>{searchTerm=e.target.value.trim();render()});
-$("historyList").addEventListener("click",e=>{const b=e.target.closest("[data-hist]");if(!b)return;$("tanggal").value=b.dataset.hist;switchDate()});
-["petugas","outlet","catatan"].forEach(id=>{const el=$(id);if(el){el.addEventListener("input",persistMeta);el.addEventListener("change",persistMeta)}});
-function switchDate(){const v=isValidDateStr($("tanggal").value)?$("tanggal").value:todayLocal();$("tanggal").value=v;persistMeta();currentDate=v;data=getData();searchTerm="";$("search").value="";updateCarryBanner();render();toast("Menampilkan data "+currentDate)}
-$("tanggal").addEventListener("change",switchDate);
-$("today").textContent=new Intl.DateTimeFormat("id-ID",{weekday:"short",day:"2-digit",month:"short",year:"numeric"}).format(new Date());
-try{applyTheme(localStorage.getItem(THEME_KEY)||'light')}catch{applyTheme('light')}
-loadMeta();if(!isValidDateStr($("tanggal").value)){$("tanggal").value=todayLocal();currentDate=todayLocal();data=getData()}
-// --- WA / SUBMIT ---
-function buildWAText(){
-  const d=$("tanggal").value||currentDate;const lines=[];
-  lines.push(`*TEDJA - DAILY STOCK OPNAME*`);lines.push(`Tanggal: ${d}`);lines.push(`Outlet: ${$("outlet").value}`);lines.push(`Petugas: ${$("petugas").value}`);if($("catatan").value)lines.push(`Catatan: ${$("catatan").value}`);lines.push('');
-  let totU=0,totS=0;
-  data.categories.forEach(cat=>{const rows=cat.items.filter(i=>num(i.oNW)||num(i.oW)||num(i.prepare)||num(i.spoil)||num(i.cNW)||num(i.cW));if(!rows.length)return;lines.push(`*${cat.name}*`);rows.forEach(x=>{const t=usage(x);totU+=t;totS+=num(x.spoil);lines.push(`- ${x.name}: Opening ${totalOpening(x)} ${x.unit} | Prepare ${num(x.prepare)} | Spoil ${num(x.spoil)} | Closing ${totalClosing(x)} ${x.unit} | Usage ${t} ${x.unit}`)});lines.push('')});
-  lines.push(`Total Usage: ${totU}`);lines.push(`Total Spoil: ${totS}`);
-  return lines.join('\n')
+inv.addEventListener("focusout",e=>{const f=e.target.dataset.field;if(!f)return;const found=findItem(e.target.dataset.itemid);if(!found)return;e.target.classList.remove('invalid');e.target.value=num(found.item[f])===0?'':num(found.item[f]);persist(true);updateOneItemUI(e.target,found.item)});
+inv.addEventListener("focusin",e=>{if(e.target.dataset.field&&e.target.value==='0')e.target.value=''});
 }
-function openWAModal(){const txt=buildWAText();$("waText").value=txt;$("waCount").textContent=txt.length+' karakter'+(txt.length>3800?' — ⚠️ lebih dari 3800, WA bisa kepotong, kirim per kategori / pakai Spreadsheet.':'');$("waModal").classList.add("show")}
-window.previewWA=openWAModal;
-$("waCloseBtn").addEventListener("click",()=>$("waModal").classList.remove("show"));
-$("waModal").addEventListener("click",e=>{if(e.target===$("waModal"))$("waModal").classList.remove("show")});
-$("waSendBtn").addEventListener("click",()=>{const txt=$("waText").value;if(txt.length>3800&&!confirm("Teks "+txt.length+" karakter, lebih dari 3800. Tetap kirim? WA bisa kepotong."))return;window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank");$("waModal").classList.remove("show")});
-window.submitWA=()=>{persist(true);persistMeta();const txt=buildWAText();if(txt.length>3800&&!confirm("Teks "+txt.length+" karakter, lebih dari 3800. Tetap kirim?"))return;window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank")};
-window.kirimWA=window.submitWA;
-// --- Sheet ---
-function buildSheetPayload(){const items=[];data.categories.forEach(cat=>{cat.items.forEach(x=>{items.push({kategori:cat.name,nama:x.name,unit:x.unit,berat1x:getWeight(x,cat.name),oNW:num(x.oNW),oW:num(x.oW),oTotal:totalOpening(x),oBerat:totalOpening(x),prepare:num(x.prepare),spoil:num(x.spoil),cNW:num(x.cNW),cW:num(x.cW),cTotal:totalClosing(x),cBerat:totalClosing(x),terjual:usage(x),usage:usage(x)})})});const p=$("petugas").value;return{tanggal:$("tanggal").value||currentDate,outlet:$("outlet").value,petugas:p,barista:p,catatan:$("catatan").value,mode:$("sheetMode").value||'both',items}}
+const searchEl=$("search");if(searchEl)searchEl.addEventListener("input",e=>{searchTerm=e.target.value.trim();render()});
+const histEl=$("historyList");if(histEl)histEl.addEventListener("click",e=>{const b=e.target.closest("[data-hist]");if(!b)return;setSafeVal("tanggal",b.dataset.hist);switchDate()});
+["petugas","outlet","catatan"].forEach(id=>{const el=$(id);if(el){el.addEventListener("input",persistMeta);el.addEventListener("change",persistMeta)}});
+function switchDate(){const v=isValidDateStr(safeVal("tanggal",""))?safeVal("tanggal",""):todayLocal();setSafeVal("tanggal",v);persistMeta();currentDate=v;data=getData();searchTerm="";setSafeVal("search","");updateCarryBanner();render();toast("Menampilkan data "+currentDate)}
+const tanggalEl=$("tanggal");if(tanggalEl)tanggalEl.addEventListener("change",switchDate);
+const todayEl=$("today");if(todayEl)todayEl.textContent=new Intl.DateTimeFormat("id-ID",{weekday:"short",day:"2-digit",month:"short",year:"numeric"}).format(new Date());
+try{applyTheme(localStorage.getItem(THEME_KEY)||'light')}catch{applyTheme('light')}
+loadMeta();if(!isValidDateStr(safeVal("tanggal",""))){setSafeVal("tanggal",todayLocal());currentDate=todayLocal();data=getData()}
+function buildSheetPayload(){const items=[];data.categories.forEach(cat=>{cat.items.forEach(x=>{items.push({kategori:cat.name,nama:x.name,unit:x.unit,berat1x:getWeight(x,cat.name),oNW:num(x.oNW),oW:num(x.oW),oTotal:totalOpening(x),oBerat:totalOpening(x),prepare:num(x.prepare),spoil:num(x.spoil),cNW:num(x.cNW),cW:num(x.cW),cTotal:totalClosing(x),cBerat:totalClosing(x),terjual:usage(x),usage:usage(x)})})});const p=safeVal("petugas","");return{tanggal:safeVal("tanggal",currentDate)||currentDate,outlet:safeVal("outlet",""),petugas:p,barista:p,catatan:safeVal("catatan",""),mode:safeVal("sheetMode","both")||'both',items}}
 async function postToSheet(payload){
-  const url=($("sheetUrl").value||'').trim();if(!url)throw new Error("Spreadsheet URL belum diisi");if(!url.startsWith("https://script.google.com/"))throw new Error("URL harus Web App Apps Script (script.google.com)");
+  const url=safeVal("sheetUrl","").trim();if(!url)throw new Error("Spreadsheet URL belum diisi");if(!url.startsWith("https://script.google.com/"))throw new Error("URL harus Web App Apps Script (script.google.com)");
   let res;try{res=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)})}catch{throw new Error("Gagal konek ke Apps Script — cek internet / URL")}
   const txt=await res.text();let j=null;try{j=JSON.parse(txt)}catch{}
   if(j&&typeof j.ok==='boolean'){if(j.ok)return j;throw new Error(j.error||"Gagal dari server")}
   if(res.ok)return{ok:true};throw new Error("Respon tidak valid: "+txt.slice(0,120))
 }
 window.sendToSheet=async(isTest)=>{
-  $("sheetStatus").className='sheet-status';$("sheetStatus").textContent=isTest?"Tes koneksi...":"Mengirim ke Spreadsheet...";
+  const ss=$("sheetStatus");if(ss){ss.className='sheet-status';ss.textContent=isTest?"Tes koneksi...":"Mengirim ke Spreadsheet..."}
   try{persist(true);persistMeta();const payload=buildSheetPayload();if(isTest)payload.items=payload.items.slice(0,1);const res=await postToSheet(payload);updateSheetStatus(true,isTest?"Koneksi OK — spreadsheet merespon.":"Berhasil! "+(res.rows||payload.items.length)+" baris terkirim (mode: "+payload.mode+")");toast(isTest?"Koneksi OK":"Terkirim ke Spreadsheet!")}catch(e){updateSheetStatus(false,e.message||"Gagal kirim");toast("Gagal: "+(e.message||"cek URL"))}
 };
 window.testSheet=()=>sendToSheet(true);
 window.carryFromYesterday=()=>{const pd=getPrevDate(currentDate);if(!pd)return toast("Belum ada data kemarin");const prev=store.byDate[pd];if(!isValidData(prev))return toast("Data kemarin tidak valid");if(!confirm("Salin Closing "+pd+" jadi Opening "+currentDate+"? Opening yang sekarang akan ketimpa."))return;let copied=0;data.categories.forEach(cat=>{cat.items.forEach(it=>{const p=findPrevItem(prev,cat.name,it.name);if(p){it.oNW=parseNum(p.cNW);it.oW=parseNum(p.cW);copied++}})});store._lastCarry={prevDate:pd,copied};persist(true);updateCarryBanner();render();toast("Opening disalin dari "+pd+" ("+copied+" barang)")};
 window.simpan=()=>{persist(true);persistMeta();toast("Tersimpan!")};
 window.resetHariIni=()=>{if(confirm("Reset data tanggal "+currentDate+" jadi 0? Opening tidak ikut ke-reset, cuma Prepare/Spoil/Closing.")){data.categories.forEach(c=>c.items.forEach(i=>{i.prepare=0;i.spoil=0;i.cNW=0;i.cW=0}));persist(true);render();toast("Berhasil direset (Opening aman)")}};
-window.exportCSV=()=>{let csv='Tanggal,Outlet,Petugas,Kategori,Nama,Unit,Berat 1 Barang Utuh,Opening Barang Utuh,Opening Barang Terpakai,Opening Total,Prepare,Spoil,Closing Barang Utuh,Closing Barang Terpakai,Closing Total,Usage,Catatan\r\n';const d=$("tanggal").value||currentDate;data.categories.forEach(cat=>{cat.items.forEach(x=>{csv+=`${escCsv(d)},${escCsv($("outlet").value)},${escCsv($("petugas").value)},${escCsv(cat.name)},${escCsv(x.name)},${escCsv(x.unit)},${getWeight(x,cat.name)},${x.oNW},${x.oW},${totalOpening(x)},${x.prepare},${x.spoil},${x.cNW},${x.cW},${totalClosing(x)},${usage(x)},${escCsv($("catatan").value)}\r\n`})});const blob=new Blob(["\ufeff"+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='stock-opname-'+d+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+window.exportCSV=()=>{let csv='Tanggal,Outlet,Barista,Kategori,Nama,Unit,Berat 1 Barang Utuh,Opening Barang Utuh,Opening Barang Terpakai,Opening Total,Prepare,Spoil,Closing Barang Utuh,Closing Barang Terpakai,Closing Total,Usage,Catatan\r\n';const d=safeVal("tanggal",currentDate)||currentDate;data.categories.forEach(cat=>{cat.items.forEach(x=>{csv+=`${escCsv(d)},${escCsv(safeVal("outlet",""))},${escCsv(safeVal("petugas",""))},${escCsv(cat.name)},${escCsv(x.name)},${escCsv(x.unit)},${getWeight(x,cat.name)},${x.oNW},${x.oW},${totalOpening(x)},${x.prepare},${x.spoil},${x.cNW},${x.cW},${totalClosing(x)},${usage(x)},${escCsv(safeVal("catatan",""))}\r\n`})});const blob=new Blob(["\ufeff"+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='stock-opname-'+d+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 window.exportBackup=()=>{const blob=new Blob([JSON.stringify(store,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tedja-backup-'+todayLocal()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast("Backup di-download")};
-$("importFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(r.result);if(!p||!p.byDate)throw new Error('format salah');store=p;store.meta=normalizeMeta(store.meta);Object.values(store.byDate).forEach(d=>{if(isValidData(d))normalizeData(d)});persist(true);loadMeta();render();toast("Restore berhasil")}catch{toast("File backup tidak valid")}};r.readAsText(f);e.target.value=''});
+const importFileEl=$("importFile");if(importFileEl)importFileEl.addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(r.result);if(!p||!p.byDate)throw new Error('format salah');store=p;store.meta=normalizeMeta(store.meta);Object.values(store.byDate).forEach(d=>{if(isValidData(d))normalizeData(d)});persist(true);loadMeta();render();toast("Restore berhasil")}catch{toast("File backup tidak valid")}};r.readAsText(f);e.target.value=''});
 window.addEventListener("pagehide",()=>{persist(true)});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)persist(true)});
 updateCarryBanner();render();
 })();
 </script>
 </body>
-  </html>
+</html>
